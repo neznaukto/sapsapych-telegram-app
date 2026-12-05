@@ -1424,7 +1424,7 @@
       wh: wh, qty: qty,
       desc: String(r.desc || r.description || ''),
       kit: Array.isArray(r.kit) ? r.kit.map(String) : [],
-      _imgUrl: typeof imgRaw === 'string' && /^(https?:|data:)/.test(imgRaw) ? imgRaw : null
+      _imgUrl: typeof imgRaw === 'string' && imgRaw && !/^javascript:/i.test(imgRaw) ? imgRaw : null
     };
     p.image = getImage(p);
     return p;
