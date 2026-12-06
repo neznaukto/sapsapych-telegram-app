@@ -1812,7 +1812,7 @@ function normalizeCatalog(raw) {
   var revealIO = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
     es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); } });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 }) : null;
-  function observeReveals() { $('.reveal:not(.in)').forEach(function (n) { if (revealIO && !reducedMotion()) revealIO.observe(n); else n.classList.add('in'); }); }
+  function observeReveals() { $$('.reveal:not(.in)').forEach(function (n) { if (revealIO && !reducedMotion()) revealIO.observe(n); else n.classList.add('in'); }); }
 
   function updateBulk() {
     el.bulkbar.hidden = !(state.view === 'table' && state.selCount > 0 && !state.loading && !state.error);
@@ -2474,6 +2474,13 @@ function normalizeCatalog(raw) {
     document.addEventListener('DOMContentLoaded', function () { setTimeout(hideLoader, 3000); });
     window.addEventListener('load', function () { setTimeout(hideLoader, 3000); });
   })();
+</script>
+
+<script>
+  setTimeout(function () {
+    var hidden = document.querySelectorAll('.reveal:not(.in)');
+    for (var i = 0; i < hidden.length; i++) hidden[i].classList.add('in');
+  }, 4000);
 </script>
 </body>
 </html>
