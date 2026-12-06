@@ -1218,7 +1218,7 @@
 
   /* ================= Утилиты ================= */
   function $(s, r) { return (r || document).querySelector(s); }
-  function $(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -1659,7 +1659,7 @@ function normalizeCatalog(raw) {
     if (state.favorites[id]) { delete state.favorites[id]; state.favCount--; active = false; }
     else { state.favorites[id] = true; state.favCount++; active = true; }
     persistFav();
-    $('[data-action="fav"][data-id="' + id + '"]').forEach(function (b) {
+    $$('[data-action="fav"][data-id="' + id + '"]').forEach(function (b) {
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', String(active));
       var u = b.querySelector('use'); if (u) u.setAttribute('href', active ? '#i-heart-fill' : '#i-heart');
@@ -1824,7 +1824,7 @@ function normalizeCatalog(raw) {
     el.selectAll.indeterminate = sel > 0 && sel < list.length;
   }
   function syncThSort() {
-    $('.th-sort').forEach(function (th) {
+    $$('.th-sort').forEach(function (th) {
       var k = th.dataset.sort;
       var active = state.sort.indexOf(k) === 0;
       th.classList.toggle('sorted', active);
@@ -1871,9 +1871,9 @@ function normalizeCatalog(raw) {
     el.searchClear.hidden = !state.search;
     el.sortSelect.value = state.sort;
     el.onlyStock.checked = state.onlyStock; el.onlyOpt.checked = state.onlyOpt;
-    $('.wh-btn').forEach(function (b) { var on = b.dataset.wh === state.warehouse; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
-    $('#chips .chip').forEach(function (b) { b.classList.toggle('active', b.dataset.cat === state.cat); });
-    $('#lenChips .len-chip').forEach(function (b) { b.classList.toggle('active', b.dataset.len === state.length); });
+    $$('.wh-btn').forEach(function (b) { var on = b.dataset.wh === state.warehouse; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+    $$('#chips .chip').forEach(function (b) { b.classList.toggle('active', b.dataset.cat === state.cat); });
+    $$('#lenChips .len-chip').forEach(function (b) { b.classList.toggle('active', b.dataset.len === state.length); });
     el.viewGridBtn.classList.toggle('active', state.view === 'grid');
     el.viewTableBtn.classList.toggle('active', state.view === 'table');
     el.favTopBtn.classList.toggle('active', state.favOnly);
@@ -2352,7 +2352,7 @@ function normalizeCatalog(raw) {
     if (t.id === 'onlyStock') { state.onlyStock = t.checked; applyAndRender(); return; }
     if (t.id === 'onlyOpt') { state.onlyOpt = t.checked; applyAndRender(); return; }
     if (t.name === 'coMsg') {
-      $('.msg-opt', el.cartBody).forEach(function (l) { var i = $('input', l); l.classList.toggle('active', !!(i && i.checked)); });
+      $$('.msg-opt', el.cartBody).forEach(function (l) { var i = $('input', l); l.classList.toggle('active', !!(i && i.checked)); });
       return;
     }
     if (t.id === 'selectAll') {
@@ -2404,7 +2404,7 @@ function normalizeCatalog(raw) {
     if (!dragId) return; e.preventDefault();
     if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
     var line = e.target.closest ? e.target.closest('.cart-line') : null;
-    $('.cart-line.drop-hint', el.cartBody).forEach(function (n) { n.classList.remove('drop-hint'); });
+    $$('.cart-line.drop-hint', el.cartBody).forEach(function (n) { n.classList.remove('drop-hint'); });
     if (line && line.dataset.id !== dragId) line.classList.add('drop-hint');
   }
   function onDrop(e) {
@@ -2417,7 +2417,7 @@ function normalizeCatalog(raw) {
     }
     cleanupDrag();
   }
-  function cleanupDrag() { dragId = null; $('.cart-line', el.cartBody).forEach(function (n) { n.classList.remove('dragging', 'drop-hint'); }); }
+  function cleanupDrag() { dragId = null; $$('.cart-line', el.cartBody).forEach(function (n) { n.classList.remove('dragging', 'drop-hint'); }); }
   var FALLBACK_IMG = null;
   function onImgError(e) {
     var t = e.target;
