@@ -1163,7 +1163,7 @@
   /* ================= Конфигурация ================= */
   var API = { getData: 'getProducts', submitOrder: 'submitOrder' };
   /* Публичная ссылка приложения — используется в блоке «Поделиться» */
-  var APP_URL = 'https://script.google.com/macros/s/AKfycbyEOnX6teO0pN5tFeYYrJVYWC5YfQT_9b9zUGJsgjShze-M9akoXAy9dS4Q2JHrkFSP/exec';
+  var APP_URL = (function () { var u = location.origin + location.pathname; u = u.replace(/\?.*$/, ''); if (!/\/$/.test(u)) u += '/'; return u; })();
   var PAGE_SIZE = 12;
   var SERVER_TIMEOUT = 20000;
   var LS = {
