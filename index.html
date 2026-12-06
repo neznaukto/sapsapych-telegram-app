@@ -1526,6 +1526,11 @@
           jsonp('images', { w: whNow, keys: keys.join('|') }).then(res).catch(rej);
           return;
         }
+        if (fn === API.submitOrder) {
+          var orderPayload = (args && args[0]) || {};
+          jsonp('order', { d: JSON.stringify(orderPayload) }).then(res).catch(rej);
+          return;
+        }
         rej(new Error('no-gas')); return;
       }
       try {
@@ -2279,6 +2284,13 @@
       pickupDate: date, pickupSlot: slot,
       items: items, total: total, createdAt: new Date().toISOString()
     };
+    payload.full_name = [last, name, middle].filter(Boolean).join(' ');
+    payload.delivery = pickup ? 'pickup' : 'shipping';
+    payload.city = pickup ? 'Балашиха' : city;
+    payload.transport = 'Энергия';
+    payload.pickup_datetime = pickup ? (date + ' ' + slot) : '';
+    payload.comment = '';
+    payload.items = payload.items.map(function (it) { return { sku: it.art, qty: it.qty }; });
     var btn = $('#coSubmit'), orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<span class="spinner"></span><span>Отправляем…</span>';
     function succeed(number) {
@@ -2294,14 +2306,10 @@
       toast('Заявка ' + state.lastOrder.number + ' принята. ' + (pickup ? 'Уведомление о готовности придёт в ' : 'Договор отправим в ') + MSG_LABEL[messenger] + '.', 'success');
     }
     function fail(err) { btn.disabled = false; btn.innerHTML = orig; toast('Не удалось отправить заявку: ' + ((err && err.message) || 'ошибка сервера') + '. Попробуйте ещё раз.', 'danger'); }
-    if (hasGAS()) {
-      callServer(API.submitOrder, [payload]).then(function (res) { succeed(res && res.number ? String(res.number) : null); })
-        .catch(function (err) {
-          var msg = (err && err.message) ? err.message : String(err);
-          if (/not defined|is not a function|TypeError/i.test(msg)) setTimeout(function () { succeed(null); }, 700);
-          else fail(err);
-        });
-    } else setTimeout(function () { succeed(null); }, 800);
+    callServer(API.submitOrder, [payload]).then(function (res) {
+      if (res && res.ok && res.number) succeed(String(res.number));
+      else fail(new Error((res && res.error) || 'сервер не вернул номер заявки'));
+    }).catch(fail);
   }
 
   /* ================= CSV ================= */
