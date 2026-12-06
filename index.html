@@ -2435,6 +2435,7 @@
         state.warehouse = wh; lsSet(LS.wh, wh); setWhUI();
         renderChips(); syncControls(); renderStats(); applyAndRender();
         if (el.cartDrawer.classList.contains('open')) renderCart();
+        loadData(false);
         toast('Склад: ' + WAREHOUSES[wh].name + ' · опт от ' + optQty() + ' шт.', 'info');
         break;
       }
