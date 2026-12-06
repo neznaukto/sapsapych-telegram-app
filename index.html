@@ -6,7 +6,6 @@
   <base target="_top">
   <title>САПСАПЫЧ КАТАЛОГ — Склад Балашиха</title>
   <style>
-
   /* ===== Шрифты (CDN fontsource, кириллица + латиница) ===== */
   @font-face{
     font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;
@@ -178,7 +177,7 @@
   .topbar.scrolled{box-shadow:0 8px 28px rgba(4,24,29,.45)}
   .topbar-inner{
     max-width:1440px;margin:0 auto;height:var(--topbar-h);padding:0 20px;
-    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
   }
   .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;min-width:0}
   .brand-logo{width:40px;height:40px;flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
@@ -203,6 +202,14 @@
   #favTopBtn.active{background:rgba(255,90,95,.2);border-color:rgba(255,90,95,.5);color:#FF8A8E}
   html[data-theme="light"] .ic-moon{display:none}
   html[data-theme="dark"] .ic-sun{display:none}
+  .phone-btn{
+    display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:99px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    color:#EAF6F5;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;
+    transition:background .2s,border-color .2s,transform .15s;
+  }
+  .phone-btn .ic{width:15px;height:15px;color:var(--lagoon-300)}
+  .phone-btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);transform:translateY(-1px)}
   .cart-btn{
     position:relative;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;
     background:var(--grad-sun);color:#3A2405;font-weight:800;font-size:13.5px;
@@ -507,6 +514,9 @@
   .soc-btn.c-max:hover{background:#7C5CFC;border-color:#7C5CFC}
   .soc-btn.c-vk:hover{background:#0077FF;border-color:#0077FF}
   .soc-btn.c-avito:hover{background:#00A0E3;border-color:#00A0E3}
+  .footer-phone{display:inline-flex;align-items:center;gap:9px;margin-top:14px;font-family:var(--font-disp);font-weight:700;font-size:17px;color:#fff;text-decoration:none;transition:color .2s}
+  .footer-phone .ic{width:18px;height:18px;color:var(--amber-500)}
+  .footer-phone:hover{color:var(--lagoon-300)}
   .footer-whs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .wh-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:14px 16px}
   .wh-card h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13.5px;color:#fff}
@@ -593,13 +603,40 @@
   .field-label{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:5px}
   .field-input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px;transition:border-color .2s,box-shadow .2s}
   .field-input:focus{outline:none;border-color:var(--lagoon-500);box-shadow:0 0 0 3px var(--tint-teal-bg)}
+  select.field-input{cursor:pointer}
   textarea.field-input{resize:vertical;min-height:56px}
   .field-err{display:none;font-size:11.5px;font-weight:600;color:var(--coral-600);margin-top:4px}
   .field.invalid .field-input{border-color:var(--coral-600)}
   .field.invalid .field-err{display:block}
+  .field.invalid .date-grid .date-chip{border-color:color-mix(in srgb,var(--coral-600) 45%,var(--line))}
   .field-hint{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.45}
 
-  /* Выбор мессенджера для договора */
+  /* Выбор способа получения: Доставка / Самовывоз */
+  .co-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .co-mode-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:13px;font-weight:800;color:var(--ink-2);transition:border-color .2s,background .2s,color .2s,transform .15s,box-shadow .2s;text-align:center}
+  .co-mode-btn .ic{width:20px;height:20px;color:var(--lagoon-500)}
+  .co-mode-btn span{font-size:10px;font-weight:600;color:var(--muted);line-height:1.3}
+  .co-mode-btn:hover{transform:translateY(-1px);border-color:var(--lagoon-400)}
+  .co-mode-btn.active{border-color:var(--lagoon-500);background:var(--tint-teal-bg);color:var(--tint-teal-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--lagoon-500) 15%,transparent)}
+  .co-mode-btn.active span{color:var(--tint-teal-ink);opacity:.8}
+  .co-mode-btn.disabled{opacity:.45;cursor:not-allowed}
+  .co-mode-btn.disabled:hover{transform:none;border-color:var(--line)}
+
+  /* Памятка по оплате и доставке */
+  .co-memo{border:1.5px dashed var(--line-2);border-left:3px solid var(--amber-500);border-radius:12px;padding:12px 14px;background:var(--surface-2);margin-bottom:12px}
+  .co-memo h4{margin:0 0 8px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--tint-amber-ink)}
+  .co-memo p{margin:0 0 8px;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+  .co-memo p:last-child{margin-bottom:0}
+
+  /* Выбор даты самовывоза: 7 рабочих дней */
+  .date-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .date-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);cursor:pointer;font-size:10px;font-weight:700;color:var(--muted);text-transform:capitalize;transition:border-color .2s,background .2s,color .2s,transform .15s}
+  .date-chip b{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .date-chip:hover{border-color:var(--lagoon-400);transform:translateY(-1px)}
+  .date-chip.active{border-color:var(--lagoon-500);background:var(--tint-teal-bg);color:var(--tint-teal-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--lagoon-500) 15%,transparent)}
+  .date-chip.active b{color:var(--tint-teal-ink)}
+
+  /* Выбор мессенджера */
   .msg-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .msg-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:11px;font-weight:700;color:var(--ink-2);background:var(--surface-2);transition:border-color .2s,background .2s,color .2s,transform .15s;text-align:center}
   .msg-opt:hover{transform:translateY(-1px);border-color:var(--lagoon-400)}
@@ -679,6 +716,11 @@
   .loader-pct{font-family:var(--font-disp);font-weight:700;font-size:14px;color:var(--tint-teal-ink)}
 
   /* ===== Адаптив ===== */
+  @media (max-width:1280px){
+    .phone-num{display:none}
+    .phone-btn{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+    .phone-btn .ic{width:17px;height:17px}
+  }
   @media (max-width:1100px){
     .layout{grid-template-columns:1fr}
     .filters-btn{display:inline-flex}
@@ -749,6 +791,7 @@
     .brand-sub{display:none}
     .wh-tag{display:none}
     .pd-share{grid-template-columns:repeat(2,1fr)}
+    .date-grid{grid-template-columns:repeat(3,1fr)}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -756,7 +799,6 @@
     .reveal{opacity:1;transform:none}
     html{scroll-behavior:auto}
   }
-
 </style>
 </head>
 <body>
@@ -797,6 +839,7 @@
     <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.4-7-11a7 7 0 0 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2-9.4L23 10"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21l-4-4z"/><path d="M8.5 15.5l1.5 1.5M11.5 12.5l1.5 1.5M14.5 9.5l1.5 1.5"/></symbol>
@@ -804,6 +847,7 @@
     <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="5.5" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/><path d="M8.3 10.8l6.4-3.9M8.3 13.2l6.4 3.9"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></symbol>
     <symbol id="i-sup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5c3 3 4.5 6.5 4.5 9.5S15 18.5 12 21.5c-3-3-4.5-6.5-4.5-9.5S9 5.5 12 2.5z"/><path d="M12 6.5v11"/></symbol>
     <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3M2 17c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
@@ -850,6 +894,10 @@
         </button>
       </div>
       <div class="top-actions">
+        <a class="phone-btn" href="tel:+79516943795" aria-label="Позвонить: +7 951 694-37-95">
+          <svg class="ic" aria-hidden="true"><use href="#i-phone"></use></svg>
+          <span class="phone-num">+7 (951) 694-37-95</span>
+        </a>
         <button class="icon-btn" id="themeBtn" data-action="toggle-theme" aria-label="Переключить тему">
           <svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
           <svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
@@ -1084,6 +1132,10 @@
         </div>
         <p>СапСапыч — сапборды, сапсёрфинг. Опт и розница: сапборды, катамараны, каяки, аксессуары для SUP и автономные отопители. Отправляем транспортными компаниями по всей РФ.</p>
         <div class="soc-row" id="footerSocs"></div>
+        <a class="footer-phone" href="tel:+79516943795" aria-label="Позвонить: +7 951 694-37-95">
+          <svg class="ic" aria-hidden="true"><use href="#i-phone"></use></svg>
+          +7 (951) 694-37-95
+        </a>
       </div>
       <div class="footer-whs">
         <div class="wh-card">
@@ -1096,6 +1148,7 @@
           <h4><svg class="ic" aria-hidden="true"><use href="#i-pin"></use></svg> Склад Владивосток</h4>
           <p><svg class="ic" aria-hidden="true"><use href="#i-truck"></use></svg> Только доставка.</p>
           <p><svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg> Отправляем по всей РФ.</p>
+          <p class="wh-note"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg> Заявки принимает ежедневно без выходных.</p>
         </div>
       </div>
       <div class="footer-bottom">
@@ -1155,19 +1208,73 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script>
-
+  <script>
 (function () {
   'use strict';
 
   /* ================= Конфигурация ================= */
-  var API = { getData: 'getProducts', submitOrder: 'submitOrder' };
-  /* Публичная ссылка приложения — используется в блоке «Поделиться» */
+  var API = { getData: 'getCatalogData', submitOrder: 'submitOrder' };
   var APP_URL = (function () { var u = location.origin + location.pathname; u = u.replace(/\?.*$/, ''); if (!/\/$/.test(u)) u += '/'; return u; })();
-  /* Адрес сервера данных — всегда рабочее приложение Apps Script */
+  /* Адрес сервера данных — рабочее приложение Apps Script */
   var DATA_URL = 'https://script.google.com/macros/s/AKfycbyEOnX6teO0pN5tFeYYrJVYWC5YfQT_9b9zUGJsgjShze-M9akoXAy9dS4Q2JHrkFSP/exec';
+  var jsonpSeq = 0;
+
+  /* Приводим товары рабочего приложения к модели шаблона */
+  function adaptServerProducts(raw) {
+    var arr = Array.isArray(raw) ? raw : ((raw && raw.products) || []);
+    var CATS = { 'сапборды': 'sup', 'сапборд': 'sup', 'катамараны': 'catamaran', 'каяки': 'kayak', 'аксессуары': 'accessory', 'паруса': 'accessory', 'отопители': 'heater' };
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var r = arr[i] || {};
+      var code = String(r.code || r.art || r.sku || r.id || '');
+      if (!code) continue;
+      var whKey = String(r.warehouse || '').toLowerCase();
+      var wh = (whKey === 'vl' || whKey === 'vld') ? 'vld' : 'bal';
+      var catName = String(r.category || '').toLowerCase();
+      var cat = CATS[catName] || 'sup';
+      var kit = r.equipment || r.kit || '';
+      if (typeof kit === 'string') kit = kit.split(/[,;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      out.push({
+        id: wh + '-' + code,
+        art: code,
+        name: r.name || code,
+        cat: cat,
+        wh: wh,
+        qty: Number(r.stock != null ? r.stock : r.qty) || 0,
+        price: Number(r.price) || 0,
+        opt: Number(r.price5 != null ? r.price5 : r.opt) || null,
+        dims: [r.length, r.width, r.thickness],
+        load: r.load || null,
+        layers: r.quality || r.layers || '',
+        desc: r.description || r.desc || '',
+        kit: kit,
+        image: r.imageUrl || r.image || '',
+        imageKey: r.imageKey || ''
+      });
+    }
+    return { warehouse: raw && raw.warehouse, products: out, updatedAt: new Date().toISOString() };
+  }
+
+  function jsonp(name, params) {
+    return new Promise(function (res, rej) {
+      var cb = '__sapCb' + (++jsonpSeq);
+      var q = ['api=' + encodeURIComponent(name), 'cb=' + cb];
+      Object.keys(params || {}).forEach(function (k) { var v = params[k]; if (v !== undefined && v !== null) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v)); });
+      var sc = document.createElement('script');
+      var done = false;
+      function clean() { if (sc.parentNode) sc.parentNode.removeChild(sc); try { delete window[cb]; } catch (e) { window[cb] = undefined; } }
+      window[cb] = function (d) { if (done) return; done = true; clean(); res(d); };
+      sc.onerror = function () { if (done) return; done = true; clean(); rej(new Error('нет связи с сервером данных')); };
+      sc.src = DATA_URL + '?' + q.join('&');
+      document.head.appendChild(sc);
+      setTimeout(function () { if (done) return; done = true; clean(); rej(new Error('сервер не ответил')); }, 25000);
+    });
+  }
+  var PHONE_TEL = '+79516943795';
+  var PHONE_SHOW = '+7 (951) 694-37-95';
   var PAGE_SIZE = 12;
   var SERVER_TIMEOUT = 20000;
+  var PICKUP_DAYS = 7; // рабочих дней вперёд, сб/вс — выходные
   var LS = {
     theme: 'sapsapych:theme', wh: 'sapsapych:warehouse', view: 'sapsapych:view',
     fav: 'sapsapych:favorites', cart: 'sapsapych:cart', views: 'sapsapych:savedViews'
@@ -1180,7 +1287,6 @@
   function whOptQty(wh) { return WAREHOUSES[wh].optQty; }
   function optQty() { return whOptQty(state.warehouse); }
 
-  /* Категории — точно как в оригинальном приложении */
   var CATS = [
     { id: 'all', label: 'Все' },
     { id: 'sup', label: 'Сапборды' },
@@ -1203,9 +1309,8 @@
     'аксессуары': 'accessory', 'аксессуар': 'accessory',
     'отопители': 'heater', 'отопитель': 'heater', 'автономные отопители': 'heater'
   };
-  var WH_ALIASES = { 'балашиха': 'bal', 'bal': 'bal', 'bl': 'bal', 'balashikha': 'bal', 'владивосток': 'vld', 'vld': 'vld', 'vl': 'vld', 'vladivostok': 'vld' };
+  var WH_ALIASES = { 'балашиха': 'bal', 'bal': 'bal', 'balashikha': 'bal', 'владивосток': 'vld', 'vld': 'vld', 'vladivostok': 'vld' };
 
-  /* Контакты бренда (кнопки «Связаться» оригинала). */
   var CONTACTS = {
     tg:  { url: 'https://t.me/supsupich', label: 'Telegram', icon: 'tg' },
     wa:  { url: 'https://api.whatsapp.com/send?text=' + encodeURIComponent('Здравствуйте! Пишу по каталогу САПСАПЫЧ.'), label: 'WhatsApp', icon: 'wa' },
@@ -1215,6 +1320,17 @@
   var CONTACT_ORDER = ['tg', 'wa', 'max', 'vk'];
   var AVITO = { url: 'https://www.avito.ru/brands/sup', label: 'Авито', icon: 'avito' };
   var MSG_LABEL = { tg: 'Telegram', wa: 'WhatsApp', max: 'MAX' };
+
+  /* Памятка вместо поля «Комментарий» (способ получения — Доставка) */
+  var MEMO_HTML =
+    '<div class="co-memo"><h4>Памятка по оплате и доставке</h4>' +
+    '<p>🚚 Отправка будет с оптового склада, по цене из прайс-листа, который мы прислали выше в сообщениях 📄.</p>' +
+    '<p>📝 Мы составляем договор поставки.</p>' +
+    '<p>💳 После вы оплачиваете 10% от стоимости заказа.</p>' +
+    '<p>📦 Мы отправляем сапборд транспортной компанией.</p>' +
+    '<p>🛣️ Отправляем вам транспортную накладную, чтобы вы могли убедиться, что товар в пути, и в день когда получили от нас транспортную накладную вы оплачиваете оставшиеся ✅90%.</p>' +
+    '<p>📦 По прибытии товара, вы оплачиваете доставку в самой транспортной компании 🚛.</p>' +
+    '</div>';
 
   /* ================= Утилиты ================= */
   function $(s, r) { return (r || document).querySelector(s); }
@@ -1246,8 +1362,8 @@
   function lsGet(k, f) { try { var r = localStorage.getItem(k); return r == null ? f : JSON.parse(r); } catch (e) { return f; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* приватный режим */ } }
   function reducedMotion() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* Копирование в буфер обмена (с фолбэком для sandbox-iframe) */
   function fallbackCopy(text) {
     try {
       var ta = document.createElement('textarea');
@@ -1265,7 +1381,39 @@
     });
   }
 
-  /* ================= Буквенные плитки (аватары как в оригинале) ================= */
+  /* ================= Самовывоз: даты и время ================= */
+  function isoDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function pickupDates() {
+    var out = [], d = new Date();
+    d.setHours(0, 0, 0, 0);
+    while (out.length < PICKUP_DAYS) {
+      d.setDate(d.getDate() + 1);
+      var wd = d.getDay();
+      if (wd !== 0 && wd !== 6) out.push(new Date(d.getTime()));
+    }
+    return out;
+  }
+  function pickupDateLabel(d) {
+    var wd = d.toLocaleDateString('ru-RU', { weekday: 'short' });
+    var dm = d.getDate() + ' ' + d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '');
+    return { wd: wd.charAt(0).toUpperCase() + wd.slice(1), dm: dm };
+  }
+  function pickupDateFull(iso) {
+    var p = iso.split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+  }
+  function pickupSlots() {
+    var out = [];
+    for (var m = 600; m < 1050; m += 30) {       /* 10:00–17:30 */
+      if (m >= 720 && m < 780) continue;         /* обед 12:00–13:00 */
+      var e = m + 30;
+      out.push(pad2(Math.floor(m / 60)) + ':' + pad2(m % 60) + '–' + pad2(Math.floor(e / 60)) + ':' + pad2(e % 60));
+    }
+    return out;
+  }
+
+  /* ================= Буквенные плитки ================= */
   var imgCache = {};
   function letterSVG(letter, cat) {
     var key = letter + '|' + cat;
@@ -1290,23 +1438,8 @@
     if (typeof p._imgUrl === 'string' && /^(https?:|data:)/.test(p._imgUrl)) return p._imgUrl;
     return letterSVG(p.name.charAt(0), p.cat);
   }
-  function imageFallback(img) {
-    if (!img || img.getAttribute('data-img-try') === '1') return;
-    img.setAttribute('data-img-try', '1');
-    var key = img.getAttribute('data-image-key') || '';
-    var p = null;
-    for (var i = 0; i < state.products.length; i++) if (state.products[i].imageKey === key) { p = state.products[i]; break; }
-    if (!key) { if (p) img.src = letterSVG(p.name.charAt(0), p.cat); return; }
-    callServer('getImages', [key]).then(function (data) {
-      var url = (data && data.images && data.images[key]) || (data && data[key]) || '';
-      if (url) img.src = url;
-      else if (p) img.src = letterSVG(p.name.charAt(0), p.cat);
-    }).catch(function () { if (p) img.src = letterSVG(p.name.charAt(0), p.cat); });
-  }
-  window.__sapImgError = imageFallback;
 
-  /* ================= Демо: 5 реальных товаров оригинала × 5 =================
-     Каждая позиция принадлежит своему складу (wh) с остатком qty. */
+  /* ================= Демо: 5 реальных товаров оригинала × 5 ================= */
   var DEMO_BASE = [
     { art: '9261', name: 'KOI PRO 2026', cat: 'sup', dims: [350, 84, 15], load: 200, price: 11581, opt: 11081, layers: 'Двухслойный',
       desc: 'Флагманский двухслойный сапборд KOI 2026 года: жёсткая платформа 350 × 84 × 15 см, держит до 200 кг. Самый ходовой артикул склада — отгружаем день в день.',
@@ -1356,7 +1489,8 @@
     savedViews: lsGet(LS.views, []),
     selected: {}, selCount: 0,
     theme: lsGet(LS.theme, 'light'),
-    drawerId: null, cartStep: 'cart', lastOrder: null
+    drawerId: null, cartStep: 'cart', lastOrder: null,
+    coMode: 'delivery', coCache: {}
   };
   if (!WAREHOUSES[state.warehouse]) state.warehouse = 'bal';
   if (state.view !== 'grid' && state.view !== 'table') state.view = 'grid';
@@ -1379,68 +1513,38 @@
 
   /* ================= Сервер ================= */
   function hasGAS() { return typeof google !== 'undefined' && google.script && google.script.run; }
-  var jsonpSeq = 0;
-  function jsonp(name, params) {
+  function callServer(fn, args) {
     return new Promise(function (res, rej) {
-      var cb = '__sapCb' + (++jsonpSeq);
-      var query = ['api=' + encodeURIComponent(name), 'cb=' + cb];
-      var source = params || {};
-      Object.keys(source).forEach(function (key) {
-        var value = source[key];
-        if (value === undefined || value === null) return;
-        query.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
-      });
-      var script = document.createElement('script');
-      var done = false;
-      function cleanup() {
-        if (script.parentNode) script.parentNode.removeChild(script);
-        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+      if (!hasGAS()) {
+        var whNow = (typeof state !== 'undefined' && state.warehouse === 'vld') ? 'vl' : 'bl';
+        if (fn === API.getData) {
+          jsonp('products', { w: whNow }).then(function (d) { res(adaptServerProducts(d)); }).catch(function () { jsonp('products', { w: whNow, r: Date.now() }).then(function (d) { res(adaptServerProducts(d)); }).catch(rej); });
+          return;
+        }
+        if (API.getImages && fn === API.getImages) {
+          var keys = (args && args[0]) || [];
+          jsonp('images', { w: whNow, keys: keys.join('|') }).then(res).catch(rej);
+          return;
+        }
+        rej(new Error('no-gas')); return;
       }
-      window[cb] = function (data) { if (done) return; done = true; cleanup(); res(data); };
-      script.onerror = function () { if (done) return; done = true; cleanup(); rej(new Error('JSONP недоступен')); };
-      script.src = DATA_URL + '?' + query.join('&');
-      document.head.appendChild(script);
-      window.setTimeout(function () {
-        if (done) return; done = true; cleanup(); rej(new Error('сервер не ответил вовремя'));
-      }, SERVER_TIMEOUT);
+      try {
+        var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
+        r[fn].apply(r, args || []);
+      } catch (e) { rej(e); }
     });
   }
-  function callServer(fn, args) {
-    if (fn === API.getData) {
-      var wh = state.warehouse === 'vld' ? 'vl' : 'bl';
-      if (hasGAS()) {
-        return new Promise(function (res, rej) {
-          try { google.script.run.withSuccessHandler(res).withFailureHandler(rej).getProducts(wh, 0); }
-          catch (e) { rej(e); }
-        });
-      }
-      return jsonp('products', { w: wh }).catch(function () { return jsonp('products', { w: wh, r: Date.now() }); }).then(function (data) { return data && data.products ? data.products : data; });
-    }
-    if (fn === 'getImages') {
-      var key = String((args && args[0]) || '');
-      if (!key) return Promise.resolve({});
-      if (hasGAS()) {
-        return new Promise(function (res, rej) {
-          try { google.script.run.withSuccessHandler(res).withFailureHandler(rej).getImages([key], state.warehouse === 'vld' ? 'vl' : 'bl'); }
-          catch (e) { rej(e); }
-        });
-      }
-      return jsonp('images', { w: state.warehouse === 'vld' ? 'vl' : 'bl', keys: key }).then(function (data) { return data || {}; });
-    }
-    return Promise.reject(new Error('Серверная функция ' + fn + ' недоступна'));
-  }
 
-/* ================= Нормализация ================= */
+  /* ================= Нормализация ================= */
   function normalizeProduct(r, i) {
     if (!r || typeof r !== 'object') return null;
     var name = r.name || r.title || r.model;
     if (!name) return null;
-    var art = String(r.art || r.code || r.sku || r.article || r.id || ('sku-' + i));
+    var art = String(r.art || r.sku || r.article || r.id || ('sku-' + i));
     var rawCat = String(r.cat || r.category || '').toLowerCase();
     var cat = CAT_ALIASES[rawCat] || (CAT_LABEL[rawCat] && rawCat !== 'all' ? rawCat : 'sup');
     var dims = null;
     if (Array.isArray(r.dims) && r.dims.length >= 3) dims = [num(r.dims[0]), num(r.dims[1]), num(r.dims[2])];
-    else if (r.length != null) dims = [num(r.length), num(r.width), num(r.thickness)];
     else if (r.lengthCm) dims = [num(r.lengthCm), num(r.widthCm), num(r.thicknessCm)];
     var dimsLabel = null, lengthCm = null;
     if (dims && dims[0] > 0) {
@@ -1448,28 +1552,30 @@
       dimsLabel = dims.filter(function (v) { return v > 0; }).join(' × ') + ' см';
     }
     var price = num(r.price);
-    var opt = num(r.opt != null ? r.opt : (r.price5 != null ? r.price5 : (r.wholesale != null ? r.wholesale : r.priceOpt)));
+    var opt = num(r.opt != null ? r.opt : (r.wholesale != null ? r.wholesale : r.priceOpt));
     if (opt <= 0 || opt >= price) opt = null;
     var wh = WH_ALIASES[String(r.wh || r.warehouse || '').toLowerCase()] || null;
-    var qty = num(r.qty != null ? r.qty : (r.stock != null ? r.stock : 0));
+    var qty = num(r.qty != null ? r.qty : (typeof r.stock === 'number' ? r.stock : null));
+    if (!wh && r.stock && typeof r.stock === 'object') {
+      var b = num(r.stock.bal), v = num(r.stock.vld);
+      wh = b >= v ? 'bal' : 'vld'; qty = Math.max(b, v);
+    }
     if (!wh) wh = 'bal';
-    var kit = Array.isArray(r.kit) ? r.kit.map(String) : String(r.equipment || '').split(/[\n;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
-    var imgRaw = r.image || r.imageUrl || r.imageSheetUrl || r.photo || null;
+    var imgRaw = r.image || r.img || r.photo || null;
     var p = {
       id: String(r.id || (art + '-' + i)), art: art, name: String(name), cat: cat,
       dims: dims, dimsLabel: dimsLabel, lengthCm: lengthCm,
       load: num(r.load != null ? r.load : r.maxLoadKg) || null,
-      price: price, opt: opt, layers: r.layers || r.quality || r.material || null,
+      price: price, opt: opt, layers: r.layers || r.material || null,
       wh: wh, qty: qty,
       desc: String(r.desc || r.description || ''),
-      kit: kit,
-      imageKey: String(r.imageKey || ''),
-      _imgUrl: typeof imgRaw === 'string' && imgRaw && !/^javascript:/i.test(imgRaw) ? imgRaw : null
+      kit: Array.isArray(r.kit) ? r.kit.map(String) : [],
+      _imgUrl: typeof imgRaw === 'string' && /^(https?:|data:)/.test(imgRaw) ? imgRaw : null
     };
     p.image = getImage(p);
     return p;
   }
-function normalizeCatalog(raw) {
+  function normalizeCatalog(raw) {
     if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { raw = null; } }
     var arr = Array.isArray(raw) ? raw : (raw && (raw.products || raw.items || raw.data)) || [];
     var items = [];
@@ -1502,7 +1608,6 @@ function normalizeCatalog(raw) {
   }
   function whLabel() { return 'склад ' + WAREHOUSES[state.warehouse].name; }
 
-  /* Открытие товара по ссылке «Поделиться» (?art=…) */
   function openByArt(art) {
     if (!art) return;
     var p = null;
@@ -1534,7 +1639,6 @@ function normalizeCatalog(raw) {
     var ids = {};
     items.forEach(function (p) { ids[p.id] = true; });
     state.cart = state.cart.filter(function (it) { return ids[it.id]; });
-    /* корзина — товары одного склада: оставляем склад первой позиции */
     var cw = cartWh();
     if (cw) state.cart = state.cart.filter(function (it) { var p = findProduct(it.id); return p && p.wh === cw; });
     Object.keys(state.favorites).forEach(function (id) { if (!ids[id]) { delete state.favorites[id]; state.favCount--; } });
@@ -1564,7 +1668,7 @@ function normalizeCatalog(raw) {
     var settled = false;
     var to = setTimeout(function () {
       if (settled) return; settled = true;
-      showError(first, new Error('таймаут ответа сервера'));
+      if (hasGAS()) showError(first, new Error('таймаут ответа сервера')); else useDemo(first, 'no-gas');
     }, SERVER_TIMEOUT);
     callServer(API.getData).then(function (raw) {
       if (settled) return; settled = true; clearTimeout(to);
@@ -1574,6 +1678,9 @@ function normalizeCatalog(raw) {
       if (first) finishLoader(); else toast('Каталог обновлён: ' + res.items.length + ' ' + plural(res.items.length, 'позиция', 'позиции', 'позиций') + '.', 'success');
     }).catch(function (err) {
       if (settled) return; settled = true; clearTimeout(to);
+      var msg = (err && err.message) ? err.message : String(err);
+      if (msg === 'no-gas') { useDemo(first, 'no-gas'); return; }
+      if (/not defined|is not a function|TypeError|не определена/i.test(msg)) { useDemo(first, 'no-fn'); return; }
       showError(first, err);
     });
   }
@@ -1633,7 +1740,6 @@ function normalizeCatalog(raw) {
 
   function addToCart(id, qty, btn) {
     var p = findProduct(id); if (!p) return;
-    /* Единый склад корзины */
     var cw = cartWh();
     if (cw && p.wh !== cw) {
       toast('В корзине товары со склада ' + WAREHOUSES[cw].name + '. Сначала завершите заявку или удалите их — и только потом добавляйте товары со склада ' + WAREHOUSES[p.wh].name + '.', 'warn');
@@ -1775,7 +1881,7 @@ function normalizeCatalog(raw) {
     var si = stockInfo(p), cap = totalStock(p);
     return '<article class="card reveal" data-id="' + esc(p.id) + '" style="--d:' + (i % 8) * 45 + 'ms">' +
       '<div class="card-media">' +
-      '<button class="card-photo" data-action="open-product" data-id="' + esc(p.id) + '" aria-label="Открыть ' + esc(p.name) + '"><img src="' + p.image + '" data-image-key="' + esc(p.imageKey || '') + '" onerror="window.__sapImgError(this)" alt="' + esc(p.name) + '" loading="lazy"></button>' +
+      '<button class="card-photo" data-action="open-product" data-id="' + esc(p.id) + '" aria-label="Открыть ' + esc(p.name) + '"><img src="' + p.image + '" alt="' + esc(p.name) + '" loading="lazy"></button>' +
       '<div class="card-badges">' + layersHTML(p) + '</div>' + heartHTML(p) +
       '</div><div class="card-body">' +
       '<div class="card-cat">' + esc(CAT_LABEL[p.cat]) + '</div>' +
@@ -1912,7 +2018,7 @@ function normalizeCatalog(raw) {
       { net: 'max', label: 'MAX', icon: 'max' },
       { net: 'vk', label: 'VK', icon: 'vk' }
     ];
-    var html = '<h4>Поделиться</h4><div class="pd-share">' +
+    return '<h4>Поделиться</h4><div class="pd-share">' +
       nets.map(function (n) {
         return '<button class="share-btn" data-action="share" data-net="' + n.net + '" data-id="' + esc(p.id) + '">' +
           '<span class="contact-ic c-' + n.icon + '">' + icon(n.icon) + '</span>' + n.label + '</button>';
@@ -1920,7 +2026,6 @@ function normalizeCatalog(raw) {
       '<button class="btn btn-ghost btn-block" data-action="share" data-net="copy" data-id="' + esc(p.id) + '">' + icon('copy') + 'Копировать ссылку</button>' +
       (navigator.share ? '<button class="btn btn-primary btn-block" data-action="share" data-net="native" data-id="' + esc(p.id) + '">' + icon('share') + 'Поделиться…</button>' : '') +
       '</div>';
-    return html;
   }
   function doShare(net, id) {
     var p = findProduct(id); if (!p) return;
@@ -1960,7 +2065,7 @@ function normalizeCatalog(raw) {
         : '<div class="pd-price-card"><div class="pd-price-label">Опт</div><div class="pd-price-note" style="margin-top:8px">Оптовая цена не предусмотрена</div></div>') +
       '</div>';
     el.productBody.innerHTML =
-      '<button class="pd-photo" data-action="open-lightbox" data-id="' + esc(p.id) + '" aria-label="Увеличить фото"><img src="' + p.image + '" data-image-key="' + esc(p.imageKey || '') + '" onerror="window.__sapImgError(this)" alt="' + esc(p.name) + '"><span class="pd-zoom">' + icon('eye') + 'Увеличить</span></button>' +
+      '<button class="pd-photo" data-action="open-lightbox" data-id="' + esc(p.id) + '" aria-label="Увеличить фото"><img src="' + p.image + '" alt="' + esc(p.name) + '"><span class="pd-zoom">' + icon('eye') + 'Увеличить</span></button>' +
       '<div class="pd-badges">' + layersHTML(p) + '<span class="pd-cat">' + esc(CAT_LABEL[p.cat]) + '</span>' +
       '<span class="wh-chip">' + icon('pin') + 'Склад ' + esc(WAREHOUSES[p.wh].name) + '</span></div>' +
       '<div class="pd-art">' + artCopyHTML(p) + '</div>' +
@@ -2008,42 +2113,110 @@ function normalizeCatalog(raw) {
       '<button class="icon-btn sm" data-action="cart-remove" data-id="' + esc(p.id) + '" aria-label="Убрать ' + esc(p.name) + '">' + icon('trash') + '</button></div>' +
       '<div class="cl-sum">' + fmtPrice(unit * it.qty) + '</div></div></li>';
   }
+
+  /* Сохраняем введённые значения при переключении Доставка/Самовывоз */
+  function readCoForm() {
+    var f = $('#checkoutForm');
+    if (!f) return state.coCache || {};
+    function val(id) { var n = $('#' + id); return n ? n.value : ''; }
+    var msg = f.querySelector('input[name="coMsg"]:checked');
+    return {
+      name: val('coName'), last: val('coLast'), middle: val('coMiddle'),
+      phone: val('coPhone'), city: val('coCity'),
+      msg: msg ? msg.value : 'tg', date: val('coDate'), slot: val('coSlot')
+    };
+  }
+  function nameFieldsHTML(c, pickup) {
+    var fName = '<div class="field" data-field="name"><label class="field-label" for="coName">Имя</label><input class="field-input" id="coName" type="text" placeholder="Иван" autocomplete="given-name" value="' + esc(c.name || '') + '"><span class="field-err">Укажите имя (минимум 2 символа).</span></div>';
+    var fLast = '<div class="field" data-field="last"><label class="field-label" for="coLast">Фамилия</label><input class="field-input" id="coLast" type="text" placeholder="Иванов" autocomplete="family-name" value="' + esc(c.last || '') + '"><span class="field-err">Укажите фамилию (минимум 2 символа).</span></div>';
+    return '<div class="co-row">' + (pickup ? fLast + fName : fName + fLast) + '</div>' +
+      '<div class="field"><label class="field-label" for="coMiddle">Отчество</label><input class="field-input" id="coMiddle" type="text" placeholder="Иванович (если есть)" autocomplete="additional-name" value="' + esc(c.middle || '') + '"></div>';
+  }
+  function phoneFieldHTML(c) {
+    return '<div class="field" data-field="phone"><label class="field-label" for="coPhone">Номер телефона</label><input class="field-input" id="coPhone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" value="' + esc(c.phone || '') + '"><span class="field-err">Укажите телефон: не менее 10 цифр.</span></div>';
+  }
+  function dateFieldHTML(c) {
+    var chips = pickupDates().map(function (d) {
+      var iso = isoDate(d), l = pickupDateLabel(d);
+      return '<button type="button" class="date-chip' + (c.date === iso ? ' active' : '') + '" data-action="pick-date" data-date="' + iso + '"><span>' + esc(l.wd) + '</span><b>' + esc(l.dm) + '</b></button>';
+    }).join('');
+    return '<div class="field" data-field="date"><span class="field-label">Дата самовывоза</span>' +
+      '<input type="hidden" id="coDate" value="' + esc(c.date || '') + '">' +
+      '<div class="date-grid">' + chips + '</div>' +
+      '<span class="field-err">Выберите дату самовывоза.</span>' +
+      '<div class="field-hint">Ближайшие ' + PICKUP_DAYS + ' рабочих дней · суббота и воскресенье — выходные.</div></div>';
+  }
+  function slotFieldHTML(c) {
+    var opts = pickupSlots().map(function (s) {
+      return '<option value="' + s + '"' + (c.slot === s ? ' selected' : '') + '>' + s + '</option>';
+    }).join('');
+    return '<div class="field" data-field="slot"><label class="field-label" for="coSlot">Промежуток времени</label>' +
+      '<select class="field-input" id="coSlot"><option value="">Выберите время</option>' + opts + '</select>' +
+      '<span class="field-err">Выберите промежуток времени.</span>' +
+      '<div class="field-hint">Склад Балашиха: 10:00–17:30, обед 12:00–13:00.</div></div>';
+  }
+  function messengerFieldHTML(c, pickup) {
+    var cur = c.msg || 'tg';
+    var opts = ['tg', 'wa', 'max'].map(function (k) {
+      var on = cur === k;
+      return '<label class="msg-opt' + (on ? ' active' : '') + '"><input type="radio" name="coMsg" value="' + k + '"' + (on ? ' checked' : '') + '><span class="contact-ic c-' + k + '">' + icon(k) + '</span>' + MSG_LABEL[k] + '</label>';
+    }).join('');
+    return '<div class="field"><span class="field-label">' + (pickup ? 'Куда прислать уведомление о готовности заказа' : 'Куда отправить договор') + '</span>' +
+      '<div class="msg-pick" role="radiogroup" aria-label="Мессенджер">' + opts + '</div>' +
+      '<div class="field-hint">' + (pickup ? 'Сообщим, что заказ готов к выдаче, в выбранный мессенджер на указанный номер.' : 'Договор и счёт отправим в выбранный мессенджер на указанный номер.') + '</div></div>';
+  }
   function checkoutFormHTML() {
     var cw = cartWh() || state.warehouse;
-    return '<form id="checkoutForm" class="co-form" novalidate>' +
+    var pickupAllowed = cw === 'bal';
+    if (!pickupAllowed && state.coMode === 'pickup') state.coMode = 'delivery';
+    var pickup = state.coMode === 'pickup';
+    var c = state.coCache || {};
+    var html = '<form id="checkoutForm" class="co-form" novalidate>' +
       '<h4 style="margin:4px 0 12px">Оформление заявки</h4>' +
-      '<div class="co-row">' +
-      '<div class="field" data-field="name"><label class="field-label" for="coName">Имя</label><input class="field-input" id="coName" type="text" placeholder="Иван" autocomplete="given-name"><span class="field-err">Укажите имя (минимум 2 символа).</span></div>' +
-      '<div class="field" data-field="last"><label class="field-label" for="coLast">Фамилия</label><input class="field-input" id="coLast" type="text" placeholder="Иванов" autocomplete="family-name"><span class="field-err">Укажите фамилию (минимум 2 символа).</span></div>' +
-      '</div>' +
-      '<div class="field"><label class="field-label" for="coMiddle">Отчество</label><input class="field-input" id="coMiddle" type="text" placeholder="Иванович (если есть)" autocomplete="additional-name"></div>' +
-      '<div class="co-row">' +
-      '<div class="field" data-field="phone"><label class="field-label" for="coPhone">Телефон</label><input class="field-input" id="coPhone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel"><span class="field-err">Укажите телефон: не менее 10 цифр.</span></div>' +
-      '<div class="field" data-field="city"><label class="field-label" for="coCity">Город</label><input class="field-input" id="coCity" type="text" placeholder="Где будут забирать заказ" autocomplete="address-level2"><span class="field-err">Укажите город получения заказа.</span></div>' +
-      '</div>' +
-      '<div class="field"><span class="field-label">Куда отправить договор</span>' +
-      '<div class="msg-pick" role="radiogroup" aria-label="Мессенджер для договора">' +
-      '<label class="msg-opt active"><input type="radio" name="coMsg" value="tg" checked><span class="contact-ic c-tg">' + icon('tg') + '</span>Telegram</label>' +
-      '<label class="msg-opt"><input type="radio" name="coMsg" value="wa"><span class="contact-ic c-wa">' + icon('wa') + '</span>WhatsApp</label>' +
-      '<label class="msg-opt"><input type="radio" name="coMsg" value="max"><span class="contact-ic c-max">' + icon('max') + '</span>MAX</label>' +
-      '</div><div class="field-hint">Договор и счёт отправим в выбранный мессенджер на указанный номер.</div></div>' +
-      '<div class="field"><span class="field-label">Склад отгрузки</span>' +
-      '<div class="co-wh">' + icon('pin') + '<b>' + esc(WAREHOUSES[cw].name) + '</b><span>выбран автоматически<br>по товарам в корзине</span></div></div>' +
-      '<div class="field"><label class="field-label" for="coComment">Комментарий</label><textarea class="field-input" id="coComment" rows="2" placeholder="Например: нужна доставка СДЭК до Хабаровска"></textarea></div>' +
-      '<div class="cart-actions"><button type="submit" class="btn btn-amber btn-block" id="coSubmit">' + icon('check') + '<span>Отправить заявку · ' + fmtPrice(cartTotal()) + '</span></button>' +
+      '<div class="co-mode" role="tablist" aria-label="Способ получения">' +
+      '<button type="button" class="co-mode-btn' + (!pickup ? ' active' : '') + '" data-action="co-mode" data-mode="delivery" role="tab" aria-selected="' + !pickup + '">' + icon('truck') + 'Доставка<span>Транспортной компанией</span></button>' +
+      '<button type="button" class="co-mode-btn' + (pickup ? ' active' : '') + (!pickupAllowed ? ' disabled' : '') + '" data-action="co-mode" data-mode="pickup" role="tab" aria-selected="' + pickup + '"' + (!pickupAllowed ? ' title="Самовывоз доступен только со склада Балашиха"' : '') + '>' + icon('box') + 'Самовывоз<span>Склад Балашиха</span></button>' +
+      '</div>';
+    if (!pickupAllowed) html += '<p class="field-hint" style="margin:-6px 0 12px">Самовывоз доступен только со склада Балашиха — во Владивостоке только доставка.</p>';
+    html += nameFieldsHTML(c, pickup);
+    if (pickup) {
+      html += phoneFieldHTML(c) + dateFieldHTML(c) + slotFieldHTML(c);
+    } else {
+      html += '<div class="co-row">' + phoneFieldHTML(c) +
+        '<div class="field" data-field="city"><label class="field-label" for="coCity">Город</label><input class="field-input" id="coCity" type="text" placeholder="Где будут забирать заказ" autocomplete="address-level2" value="' + esc(c.city || '') + '"><span class="field-err">Укажите город получения заказа.</span></div></div>';
+    }
+    html += messengerFieldHTML(c, pickup);
+    html += '<div class="field"><span class="field-label">' + (pickup ? 'Склад выдачи' : 'Склад отгрузки') + '</span>' +
+      '<div class="co-wh">' + icon('pin') + '<b>' + esc(WAREHOUSES[pickup ? 'bal' : cw].name) + '</b><span>' + (pickup ? 'самовывоз со склада' : 'выбран автоматически<br>по товарам в корзине') + '</span></div></div>';
+    if (pickup) {
+      html += '<p class="cart-note">' + icon('clock') + 'Склад Балашиха работает 10:00–17:30, обед 12:00–13:00. Уведомление о готовности придёт в выбранный мессенджер.</p>';
+    } else {
+      html += MEMO_HTML;
+    }
+    html += '<div class="cart-actions"><button type="submit" class="btn btn-amber btn-block" id="coSubmit">' + icon('check') + '<span>Отправить заявку · ' + fmtPrice(cartTotal()) + '</span></button>' +
       '<button type="button" class="btn btn-ghost btn-block" data-action="checkout-back">Назад к списку</button></div></form>';
+    return html;
   }
   function successHTML(o) {
-    return '<div class="order-success"><div class="os-ic">' + icon('check') + '</div>' +
-      '<h3>Заявка отправлена!</h3><p>Договор и счёт отправим в ' + esc(MSG_LABEL[o.messenger] || 'Telegram') + '. Менеджер свяжется с вами в течение дня.</p>' +
-      '<div class="os-num">' + esc(o.number) + '<button class="icon-btn sm" data-action="copy-number" aria-label="Скопировать номер">' + icon('copy') + '</button></div>' +
-      '<div class="receipt"><div class="cs-row"><span>Позиций</span><b>' + o.items.length + '</b></div>' +
+    var pickup = o.mode === 'pickup';
+    var rows = '<div class="cs-row"><span>Позиций</span><b>' + o.items.length + '</b></div>' +
       '<div class="cs-row"><span>Единиц товара</span><b>' + o.units + ' шт</b></div>' +
-      '<div class="cs-row"><span>Склад отгрузки</span><b>' + esc(WAREHOUSES[o.warehouse].name) + '</b></div>' +
-      '<div class="cs-row"><span>Город получения</span><b>' + esc(o.city) + '</b></div>' +
-      '<div class="cs-row"><span>Договор</span><b>' + esc(MSG_LABEL[o.messenger] || 'Telegram') + '</b></div>' +
-      '<div class="cs-row cs-total"><span>Сумма</span><b>' + fmtPrice(o.total) + '</b></div></div>' +
-      '<div class="os-actions"><button class="btn btn-ghost btn-block" data-action="order-spec">' + icon('download') + 'Скачать спецификацию (CSV)</button>' +
+      '<div class="cs-row"><span>Получение</span><b>' + (pickup ? 'Самовывоз' : 'Доставка ТК') + '</b></div>' +
+      '<div class="cs-row"><span>' + (pickup ? 'Склад выдачи' : 'Склад отгрузки') + '</span><b>' + esc(WAREHOUSES[o.warehouse].name) + '</b></div>';
+    if (pickup) {
+      rows += '<div class="cs-row"><span>Дата</span><b>' + esc(pickupDateFull(o.pickupDate)) + '</b></div>' +
+        '<div class="cs-row"><span>Время</span><b>' + esc(o.pickupSlot) + '</b></div>';
+    } else {
+      rows += '<div class="cs-row"><span>Город получения</span><b>' + esc(o.city) + '</b></div>';
+    }
+    rows += '<div class="cs-row"><span>' + (pickup ? 'Уведомление' : 'Договор') + '</span><b>' + esc(MSG_LABEL[o.messenger] || 'Telegram') + '</b></div>' +
+      '<div class="cs-row cs-total"><span>Сумма</span><b>' + fmtPrice(o.total) + '</b></div>';
+    return '<div class="order-success"><div class="os-ic">' + icon('check') + '</div>' +
+      '<h3>Заявка отправлена!</h3><p>' + (pickup ? 'Уведомление о готовности заказа придёт в ' : 'Договор и счёт отправим в ') + esc(MSG_LABEL[o.messenger] || 'Telegram') + '. Менеджер свяжется с вами в течение дня.</p>' +
+      '<div class="os-num">' + esc(o.number) + '<button class="icon-btn sm" data-action="copy-number" aria-label="Скопировать номер">' + icon('copy') + '</button></div>' +
+      '<div class="receipt">' + rows + '</div>' +
+      '<div class="os-actions"><a class="btn btn-ghost btn-block" href="tel:' + PHONE_TEL + '">' + icon('phone') + 'Позвонить: ' + PHONE_SHOW + '</a>' +
+      '<button class="btn btn-ghost btn-block" data-action="order-spec">' + icon('download') + 'Скачать спецификацию (CSV)</button>' +
       '<button class="btn btn-primary btn-block" data-action="order-new">' + icon('cart') + 'Новая заявка</button></div></div>';
   }
   function renderCart() {
@@ -2070,34 +2243,55 @@ function normalizeCatalog(raw) {
     }
   }
   function submitCheckout(form) {
+    var pickup = state.coMode === 'pickup';
     var name = $('#coName').value.trim(), last = $('#coLast').value.trim();
     var middle = $('#coMiddle').value.trim();
-    var phone = $('#coPhone').value.trim(), city = $('#coCity').value.trim();
-    var comment = $('#coComment').value.trim();
+    var phone = $('#coPhone').value.trim();
+    var city = pickup ? '' : $('#coCity').value.trim();
+    var date = pickup ? ($('#coDate') ? $('#coDate').value : '') : '';
+    var slot = pickup ? ($('#coSlot') ? $('#coSlot').value : '') : '';
     var msgEl = form.querySelector('input[name="coMsg"]:checked');
     var messenger = msgEl ? msgEl.value : 'tg';
-    var wh = cartWh() || state.warehouse;
+    var wh = pickup ? 'bal' : (cartWh() || state.warehouse);
     var ok = true;
     function mark(sel, bad) { var f = $('[data-field="' + sel + '"]', form); if (f) f.classList.toggle('invalid', bad); if (bad) ok = false; }
     mark('name', name.length < 2);
     mark('last', last.length < 2);
-    mark('city', city.length < 2);
     var digits = phone.replace(/\D/g, '');
     mark('phone', !(digits.length >= 10 && digits.length <= 12));
+    if (pickup) {
+      var allowed = pickupDates().map(isoDate);
+      mark('date', allowed.indexOf(date) === -1);
+      mark('slot', pickupSlots().indexOf(slot) === -1);
+    } else {
+      mark('city', city.length < 2);
+    }
     if (!ok) { toast('Проверьте выделенные поля формы.', 'warn'); return; }
     var items = state.cart.map(function (it) {
       var p = findProduct(it.id); var unit = p ? unitPrice(p, it.qty) : 0;
       return { id: it.id, art: p ? p.art : it.id, name: p ? p.name : it.id, qty: it.qty, price: unit, tier: (p && p.opt && it.qty >= whOptQty(p.wh)) ? 'Опт' : 'Розница' };
     });
     var units = cartUnits(), total = cartTotal();
-    var payload = { name: name, lastName: last, middleName: middle, city: city, phone: phone, messenger: messenger, warehouse: wh, comment: comment, items: items, total: total, createdAt: new Date().toISOString() };
+    var payload = {
+      mode: pickup ? 'pickup' : 'delivery',
+      name: name, lastName: last, middleName: middle, phone: phone,
+      city: city, messenger: messenger, warehouse: wh,
+      pickupDate: date, pickupSlot: slot,
+      items: items, total: total, createdAt: new Date().toISOString()
+    };
     var btn = $('#coSubmit'), orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<span class="spinner"></span><span>Отправляем…</span>';
     function succeed(number) {
-      state.lastOrder = { number: number || ('СП-' + (1000 + Math.floor(Math.random() * 9000))), items: items, units: units, total: total, warehouse: wh, city: city, messenger: messenger, name: name };
+      state.lastOrder = {
+        number: number || ('СП-' + (1000 + Math.floor(Math.random() * 9000))),
+        mode: payload.mode, items: items, units: units, total: total,
+        warehouse: wh, city: city, messenger: messenger,
+        pickupDate: date, pickupSlot: slot, name: name
+      };
       state.cart = []; persistCart(); state.cartStep = 'success';
+      state.coCache = {}; state.coMode = 'delivery';
       renderCart(); updateBadges();
-      toast('Заявка ' + state.lastOrder.number + ' принята. Договор отправим в ' + MSG_LABEL[messenger] + '.', 'success');
+      toast('Заявка ' + state.lastOrder.number + ' принята. ' + (pickup ? 'Уведомление о готовности придёт в ' : 'Договор отправим в ') + MSG_LABEL[messenger] + '.', 'success');
     }
     function fail(err) { btn.disabled = false; btn.innerHTML = orig; toast('Не удалось отправить заявку: ' + ((err && err.message) || 'ошибка сервера') + '. Попробуйте ещё раз.', 'danger'); }
     if (hasGAS()) {
@@ -2134,7 +2328,11 @@ function normalizeCatalog(raw) {
   }
   function exportOrder() {
     var o = state.lastOrder; if (!o) return;
-    var rows = [['Заявка', o.number], ['Клиент', o.name], ['Город', o.city], ['Склад', WAREHOUSES[o.warehouse].name], ['Договор', MSG_LABEL[o.messenger] || 'Telegram'], [], ['Артикул', 'Название', 'Кол-во', 'Цена', 'Сумма', 'Тариф']];
+    var pickup = o.mode === 'pickup';
+    var rows = [['Заявка', o.number], ['Клиент', o.name], ['Получение', pickup ? 'Самовывоз' : 'Доставка ТК'], ['Склад', WAREHOUSES[o.warehouse].name]];
+    if (pickup) rows.push(['Дата', pickupDateFull(o.pickupDate)], ['Время', o.pickupSlot]);
+    else rows.push(['Город', o.city]);
+    rows.push([pickup ? 'Уведомление' : 'Договор', MSG_LABEL[o.messenger] || 'Telegram'], [], ['Артикул', 'Название', 'Кол-во', 'Цена', 'Сумма', 'Тариф']);
     o.items.forEach(function (it) { rows.push([it.art, it.name, it.qty, it.price, it.qty * it.price, it.tier]); });
     rows.push([], ['', '', '', '', 'Итого', o.total]);
     downloadCSV('sapsapych-order-' + o.number + '.csv', rows);
@@ -2233,10 +2431,10 @@ function normalizeCatalog(raw) {
       case 'noop': break;
       case 'go-top': e.preventDefault(); window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); break;
       case 'set-warehouse': {
-        var wh = btn.dataset.wh; if (!wh || wh === state.warehouse) break;
+        var wh = btn.dataset.wh; if (wh === state.warehouse) break;
         state.warehouse = wh; lsSet(LS.wh, wh); setWhUI();
-        renderChips(); syncControls(); renderStats();
-        loadData(false);
+        renderChips(); syncControls(); renderStats(); applyAndRender();
+        if (el.cartDrawer.classList.contains('open')) renderCart();
         toast('Склад: ' + WAREHOUSES[wh].name + ' · опт от ' + optQty() + ' шт.', 'info');
         break;
       }
@@ -2300,6 +2498,22 @@ function normalizeCatalog(raw) {
         copyText(art).then(function (ok) { toast(ok ? 'Артикул ' + art + ' скопирован.' : 'Артикул: ' + art, ok ? 'success' : 'info'); });
         break;
       }
+      case 'co-mode': {
+        var mode = btn.dataset.mode;
+        if (mode === state.coMode) break;
+        if (mode === 'pickup' && cartWh() !== 'bal') { toast('Самовывоз доступен только со склада Балашиха. Во Владивостоке — только доставка.', 'warn'); break; }
+        state.coCache = readCoForm();
+        state.coMode = mode;
+        renderCart();
+        break;
+      }
+      case 'pick-date': {
+        var input = $('#coDate');
+        if (input) input.value = btn.dataset.date;
+        $$('.date-chip', el.cartBody).forEach(function (c) { c.classList.toggle('active', c === btn); });
+        var f = btn.closest('.field'); if (f) f.classList.remove('invalid');
+        break;
+      }
       case 'close-overlays': closeAllDrawers(); break;
       case 'open-lightbox': openLightbox(id); break;
       case 'close-lightbox': closeLightbox(); break;
@@ -2336,8 +2550,8 @@ function normalizeCatalog(raw) {
         break;
       }
       case 'checkout-open': state.cartStep = 'form'; renderCart(); break;
-      case 'checkout-back': state.cartStep = 'cart'; renderCart(); break;
-      case 'order-new': state.lastOrder = null; state.cartStep = 'cart'; renderCart(); break;
+      case 'checkout-back': state.coCache = readCoForm(); state.cartStep = 'cart'; renderCart(); break;
+      case 'order-new': state.lastOrder = null; state.cartStep = 'cart'; state.coCache = {}; state.coMode = 'delivery'; renderCart(); break;
       case 'order-spec': exportOrder(); break;
       case 'copy-number': {
         var n = state.lastOrder ? state.lastOrder.number : '';
@@ -2355,6 +2569,7 @@ function normalizeCatalog(raw) {
       $$('.msg-opt', el.cartBody).forEach(function (l) { var i = $('input', l); l.classList.toggle('active', !!(i && i.checked)); });
       return;
     }
+    if (t.id === 'coSlot') { var fs = t.closest('.field'); if (fs) fs.classList.remove('invalid'); return; }
     if (t.id === 'selectAll') {
       var list = getFiltered();
       if (t.checked) list.forEach(function (p) { if (!state.selected[p.id]) { state.selected[p.id] = true; state.selCount++; } });
@@ -2454,33 +2669,16 @@ function normalizeCatalog(raw) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
-
 </script>
 
 <script>
-  /* Страховка: если данные пришли, а лоадер не закрылся — убираем его */
   (function () {
-    function hideLoader() {
+    setInterval(function () {
       var l = document.querySelector('.loader');
-      if (!l) return;
-      if (l.classList.contains('done')) return;
-      var results = document.querySelector('#resultsLine');
-      var hasCards = document.querySelectorAll('.card').length > 0;
-      var hasData = results && /из\s*\d+/.test(results.textContent || '');
-      if (hasCards || hasData) l.classList.add('done');
-    }
-    var tries = 0;
-    var timer = setInterval(function () { hideLoader(); if (++tries > 40) clearInterval(timer); }, 500);
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(hideLoader, 3000); });
-    window.addEventListener('load', function () { setTimeout(hideLoader, 3000); });
+      if (l && !l.classList.contains('done') && document.querySelectorAll('.card').length > 0) l.classList.add('done');
+      if (document.querySelectorAll('.card').length > 0) { var hid = document.querySelectorAll('.reveal:not(.in)'); for (var i = 0; i < hid.length; i++) hid[i].classList.add('in'); }
+    }, 700);
   })();
-</script>
-
-<script>
-  setTimeout(function () {
-    var hidden = document.querySelectorAll('.reveal:not(.in)');
-    for (var i = 0; i < hidden.length; i++) hidden[i].classList.add('in');
-  }, 4000);
 </script>
 </body>
 </html>
