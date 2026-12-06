@@ -2219,7 +2219,7 @@
     rows += '<div class="cs-row"><span>' + (pickup ? 'Уведомление' : 'Договор') + '</span><b>' + esc(MSG_LABEL[o.messenger] || 'Telegram') + '</b></div>' +
       '<div class="cs-row cs-total"><span>Сумма</span><b>' + fmtPrice(o.total) + '</b></div>';
     return '<div class="order-success"><div class="os-ic">' + icon('check') + '</div>' +
-      '<h3>Заявка отправлена!</h3><p>' + (pickup ? 'Уведомление о готовности заказа придёт в ' : 'Договор и счёт отправим в ') + esc(MSG_LABEL[o.messenger] || 'Telegram') + '. Менеджер свяжется с вами в течение дня.</p>' +
+      '<h3>Заявка отправлена!</h3>' + (pickup ? '<p>Уведомление о готовности заказа придёт в ' + esc(MSG_LABEL[o.messenger] || 'Telegram') + '. Менеджер свяжется с вами в течение дня.</p>' : '') +
       (o.status === 'queued' ? '<p style="margin:8px 0 0;font-size:12.5px;color:var(--muted)">Договор формируется — пришлём в «' + esc(MSG_LABEL[o.messenger] || 'Telegram') + '» в ближайшее время.</p>' : '') +
       '<div class="os-num">' + esc(o.number) + '<button class="icon-btn sm" data-action="copy-number" aria-label="Скопировать номер">' + icon('copy') + '</button></div>' +
       '<div class="receipt">' + rows + '</div>' +
