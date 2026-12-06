@@ -2456,5 +2456,24 @@ function normalizeCatalog(raw) {
 })();
 
 </script>
+
+<script>
+  /* Страховка: если данные пришли, а лоадер не закрылся — убираем его */
+  (function () {
+    function hideLoader() {
+      var l = document.querySelector('.loader');
+      if (!l) return;
+      if (l.classList.contains('done')) return;
+      var results = document.querySelector('#resultsLine');
+      var hasCards = document.querySelectorAll('.card').length > 0;
+      var hasData = results && /из\s*\d+/.test(results.textContent || '');
+      if (hasCards || hasData) l.classList.add('done');
+    }
+    var tries = 0;
+    var timer = setInterval(function () { hideLoader(); if (++tries > 40) clearInterval(timer); }, 500);
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(hideLoader, 3000); });
+    window.addEventListener('load', function () { setTimeout(hideLoader, 3000); });
+  })();
+</script>
 </body>
 </html>
