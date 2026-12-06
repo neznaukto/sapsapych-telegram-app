@@ -2276,7 +2276,7 @@
       mark('city', city.length < 2);
     }
     if (!ok) { toast('Проверьте выделенные поля формы.', 'warn'); return; }
-    if (!state.coOpenedAt || Date.now() - state.coOpenedAt < 2000) {
+    if (state.coOpenedAt && Date.now() - state.coOpenedAt < 2000) {
       toast('Проверьте выделенные поля формы.', 'warn');
       return;
     }
