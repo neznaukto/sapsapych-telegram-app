@@ -599,6 +599,7 @@
   .cart-note .ic{width:14px;height:14px;color:var(--lagoon-500);flex:none}
   .cart-actions{display:flex;flex-direction:column;gap:8px}
   .co-form .field{margin-bottom:12px}
+  .hp-field{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
   .co-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .field-label{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:5px}
   .field-input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px;transition:border-color .2s,box-shadow .2s}
@@ -1490,7 +1491,7 @@
     selected: {}, selCount: 0,
     theme: lsGet(LS.theme, 'light'),
     drawerId: null, cartStep: 'cart', lastOrder: null,
-    coMode: 'delivery', coCache: {}
+    coMode: 'delivery', coCache: {}, coOpenedAt: 0
   };
   if (!WAREHOUSES[state.warehouse]) state.warehouse = 'bal';
   if (state.view !== 'grid' && state.view !== 'table') state.view = 'grid';
@@ -2177,6 +2178,7 @@
     var pickup = state.coMode === 'pickup';
     var c = state.coCache || {};
     var html = '<form id="checkoutForm" class="co-form" novalidate>' +
+      '<input type="text" id="company_website" name="company_website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<h4 style="margin:4px 0 12px">Оформление заявки</h4>' +
       '<div class="co-mode" role="tablist" aria-label="Способ получения">' +
       '<button type="button" class="co-mode-btn' + (!pickup ? ' active' : '') + '" data-action="co-mode" data-mode="delivery" role="tab" aria-selected="' + !pickup + '">' + icon('truck') + 'Доставка<span>Транспортной компанией</span></button>' +
@@ -2248,6 +2250,8 @@
     }
   }
   function submitCheckout(form) {
+    var hp = document.getElementById('company_website');
+    if (hp && hp.value.trim()) return;   // honeypot: молча не отправляем
     var pickup = state.coMode === 'pickup';
     var name = $('#coName').value.trim(), last = $('#coLast').value.trim();
     var middle = $('#coMiddle').value.trim();
@@ -2272,6 +2276,10 @@
       mark('city', city.length < 2);
     }
     if (!ok) { toast('Проверьте выделенные поля формы.', 'warn'); return; }
+    if (!state.coOpenedAt || Date.now() - state.coOpenedAt < 2000) {
+      toast('Проверьте выделенные поля формы.', 'warn');
+      return;
+    }
     var items = state.cart.map(function (it) {
       var p = findProduct(it.id); var unit = p ? unitPrice(p, it.qty) : 0;
       return { id: it.id, art: p ? p.art : it.id, name: p ? p.name : it.id, qty: it.qty, price: unit, tier: (p && p.opt && it.qty >= whOptQty(p.wh)) ? 'Опт' : 'Розница' };
@@ -2305,7 +2313,12 @@
       renderCart(); updateBadges();
       toast('Заявка ' + state.lastOrder.number + ' принята. ' + (pickup ? 'Уведомление о готовности придёт в ' : 'Договор отправим в ') + MSG_LABEL[messenger] + '.', 'success');
     }
-    function fail(err) { btn.disabled = false; btn.innerHTML = orig; toast('Не удалось отправить заявку: ' + ((err && err.message) || 'ошибка сервера') + '. Попробуйте ещё раз.', 'danger'); }
+    function fail(err) {
+      btn.disabled = false; btn.innerHTML = orig;
+      var msg = (err && err.message) ? err.message : String(err || 'ошибка сервера');
+      if (/Слишком много заявок|429|Too Many|rate limit/i.test(msg)) toast('Слишком много заявок — попробуйте через минуту', 'warn');
+      else toast('Не удалось отправить заявку: ' + msg + '. Попробуйте ещё раз.', 'danger');
+    }
     callServer(API.submitOrder, [payload]).then(function (res) {
       if (res && res.ok && res.number) succeed(String(res.number));
       else fail(new Error((res && res.error) || 'сервер не вернул номер заявки'));
@@ -2558,9 +2571,9 @@
         });
         break;
       }
-      case 'checkout-open': state.cartStep = 'form'; renderCart(); break;
+      case 'checkout-open': state.cartStep = 'form'; state.coOpenedAt = Date.now(); renderCart(); break;
       case 'checkout-back': state.coCache = readCoForm(); state.cartStep = 'cart'; renderCart(); break;
-      case 'order-new': state.lastOrder = null; state.cartStep = 'cart'; state.coCache = {}; state.coMode = 'delivery'; renderCart(); break;
+      case 'order-new': state.lastOrder = null; state.cartStep = 'cart'; state.coCache = {}; state.coMode = 'delivery'; state.coOpenedAt = 0; renderCart(); break;
       case 'order-spec': exportOrder(); break;
       case 'copy-number': {
         var n = state.lastOrder ? state.lastOrder.number : '';
