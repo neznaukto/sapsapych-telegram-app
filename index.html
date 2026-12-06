@@ -2178,7 +2178,7 @@
     var pickup = state.coMode === 'pickup';
     var c = state.coCache || {};
     var html = '<form id="checkoutForm" class="co-form" novalidate>' +
-      '<input type="text" id="company_website" name="company_website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '' +
       '<h4 style="margin:4px 0 12px">Оформление заявки</h4>' +
       '<div class="co-mode" role="tablist" aria-label="Способ получения">' +
       '<button type="button" class="co-mode-btn' + (!pickup ? ' active' : '') + '" data-action="co-mode" data-mode="delivery" role="tab" aria-selected="' + !pickup + '">' + icon('truck') + 'Доставка<span>Транспортной компанией</span></button>' +
@@ -2251,8 +2251,6 @@
     }
   }
   function submitCheckout(form) {
-    var hp = document.getElementById('company_website');
-    if (hp && hp.value.trim()) return;   // honeypot: молча не отправляем
     var pickup = state.coMode === 'pickup';
     var name = $('#coName').value.trim(), last = $('#coLast').value.trim();
     var middle = $('#coMiddle').value.trim();
@@ -2620,7 +2618,7 @@
       e.preventDefault();
       var name = el.viewNameInput.value.trim(); if (!name) { el.viewNameInput.focus(); return; }
       saveCurrentView(name); closeOverlay(el.saveViewModal);
-    } else if (e.target.id === 'checkoutForm') { e.preventDefault(); submitCheckout(e.target); }
+    } else if (e.target.id === 'checkoutForm') { e.preventDefault(); try { submitCheckout(e.target); } catch (err) { toast('Не удалось отправить заявку: ' + (err && err.message ? err.message : err), 'danger'); } }
   }
   function onKeydown(e) {
     if (e.key === 'Escape') {
