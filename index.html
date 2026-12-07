@@ -1650,6 +1650,7 @@
     Object.keys(state.favorites).forEach(function (id) { if (!ids[id]) { delete state.favorites[id]; state.favCount--; } });
     state.selected = {}; state.selCount = 0; state.limit = PAGE_SIZE;
     persistCart();
+    try { sessionStorage.removeItem(AUTO_RELOAD_KEY); } catch (eClear) { /* нет доступа */ }
     renderChips(); renderSavedViews(); renderStats(); syncControls(); renderResults(); updateBadges(); setWhUI();
     if (!state._deep) { state._deep = true; checkDeepLink(); }
   }
@@ -1660,12 +1661,28 @@
     if (first) finishLoader();
     toast(reason === 'no-gas' ? 'Предпросмотр вне Google Apps Script — показаны демо-данные.' : 'Серверная функция ' + API.getData + ' не найдена — показаны демо-данные.', reason === 'no-gas' ? 'info' : 'warn');
   }
+  var AUTO_RELOAD_KEY = 'sapsapych:autoReloadTried';
+
   function showError(first, err) {
     state.loading = false;
     state.error = (err && err.message) ? err.message : String(err || 'Неизвестная ошибка');
+    if (first) finishLoader();
+
+    /* первая неудача в сессии — пробуем починиться полной перезагрузкой страницы */
+    var tried = false;
+    try { tried = sessionStorage.getItem(AUTO_RELOAD_KEY) === '1'; } catch (eTry) { tried = true; }
+    if (!tried) {
+      try { sessionStorage.setItem(AUTO_RELOAD_KEY, '1'); } catch (eSet) { /* режим приватности */ }
+      state.error = null;
+      el.errorText.textContent = 'Нет связи с сервером данных. Перезагружаем страницу автоматически…';
+      renderResults();
+      toast('Нет связи с сервером данных — перезагружаем страницу.', 'warn');
+      setTimeout(function () { location.reload(); }, 1500);
+      return;
+    }
+
     el.errorText.textContent = 'Ошибка: ' + state.error.slice(0, 160) + '. Пробуем ещё раз автоматически…';
     renderResults();
-    if (first) finishLoader();
     toast('Не удалось загрузить каталог — повторяем через 15 секунд.', 'danger');
     clearTimeout(showError._retry);
     showError._retry = setTimeout(function () {
