@@ -1020,7 +1020,7 @@ var brandRaw=pick(r,['brand','бренд','марка']);
 var brand=brandRaw?String(brandRaw).trim():null;if(brand==='')brand=null;
 var equipment=String(pick(r,['equipment','kit','комплектация'])||'');
 var sale=isSale(pick(r,['sale','распродажа']))||!!oldPrice;
-var imgRaw=pick(r,['image','img','photo','фото','ссылка на фото']);
+var imgRaw=pick(r,['imageUrl','image','img','photo','фото','ссылка на фото']);
 var p={id:String(r.id||(wh+'-'+art+'-'+i)),art:art,name:String(name),cat:cat,price:price,oldPrice:oldPrice,sale:sale,opt:opt,optQty:optQty>0?optQty:null,wh:wh,qty:qty,
 length:length>0?length:null,width:width>0?width:null,thickness:thickness>0?thickness:null,dimsLabel:dimsLabel,load:load>0?load:null,
 brand:brand,equipment:equipment,
