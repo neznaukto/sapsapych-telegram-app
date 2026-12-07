@@ -1519,7 +1519,7 @@
       if (!hasGAS()) {
         var whNow = (typeof state !== 'undefined' && state.warehouse === 'vld') ? 'vl' : 'bl';
         if (fn === API.getData) {
-          fetch('data/catalog.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('catalog HTTP ' + r.status); return r.json(); }).then(function (d) { var arr = (d && d[whNow]) || (d && d.products ? d.products.filter(function (p) { var w = String(p.warehouse || p.wh || '').toLowerCase(); return whNow === 'vl' ? (w === 'vl' || w === 'vld') : (w === 'bl' || w === 'bal' || !w); }) : []); if (!arr.length) throw new Error('нет данных склада ' + whNow); res(adaptServerProducts({ warehouse: whNow, products: arr })); }).catch(function () { jsonp('products', { w: whNow }).then(function (d) { res(adaptServerProducts(d)); }).catch(function () { jsonp('products', { w: whNow, r: Date.now() }).then(function (d) { res(adaptServerProducts(d)); }).catch(rej); }); });
+          jsonp('products', { w: whNow }).then(function (d) { res(adaptServerProducts(d)); }).catch(function () { jsonp('products', { w: whNow, r: Date.now() }).then(function (d) { res(adaptServerProducts(d)); }).catch(rej); });
           return;
         }
         if (API.getImages && fn === API.getImages) {
