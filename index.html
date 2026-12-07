@@ -1278,7 +1278,8 @@
   var PICKUP_DAYS = 7; // рабочих дней вперёд, сб/вс — выходные
   var LS = {
     theme: 'sapsapych:theme', wh: 'sapsapych:warehouse', view: 'sapsapych:view',
-    fav: 'sapsapych:favorites', cart: 'sapsapych:cart', views: 'sapsapych:savedViews'
+    fav: 'sapsapych:favorites', cart: 'sapsapych:cart', views: 'sapsapych:savedViews',
+    cache: 'sapsapych:catalogCache'
   };
 
   var WAREHOUSES = {
@@ -1650,6 +1651,7 @@
     Object.keys(state.favorites).forEach(function (id) { if (!ids[id]) { delete state.favorites[id]; state.favCount--; } });
     state.selected = {}; state.selCount = 0; state.limit = PAGE_SIZE;
     persistCart();
+    if (!demo) { try { lsSet(LS.cache, { at: Date.now(), items: items }); } catch (eCache) { /* переполнение хранилища */ } }
     renderChips(); renderSavedViews(); renderStats(); syncControls(); renderResults(); updateBadges(); setWhUI();
     if (!state._deep) { state._deep = true; checkDeepLink(); }
   }
@@ -1663,10 +1665,14 @@
   function showError(first, err) {
     state.loading = false;
     state.error = (err && err.message) ? err.message : String(err || 'Неизвестная ошибка');
-    el.errorText.textContent = 'Ошибка: ' + state.error.slice(0, 160) + '. Попробуйте повторить запрос.';
+    el.errorText.textContent = 'Ошибка: ' + state.error.slice(0, 160) + '. Пробуем ещё раз автоматически…';
     renderResults();
     if (first) finishLoader();
-    toast('Не удалось загрузить каталог с сервера.', 'danger');
+    toast('Не удалось загрузить каталог — повторяем через 15 секунд.', 'danger');
+    clearTimeout(showError._retry);
+    showError._retry = setTimeout(function () {
+      if (state.error) loadData(false);
+    }, 15000);
   }
   function loadData(first) {
     state.loading = true; state.error = null;
@@ -1674,21 +1680,55 @@
     var settled = false;
     var to = setTimeout(function () {
       if (settled) return; settled = true;
-      if (hasGAS()) showError(first, new Error('таймаут ответа сервера')); else useDemo(first, 'no-gas');
+      handleLoadFailure(first, new Error('таймаут ответа сервера'));
     }, SERVER_TIMEOUT);
-    callServer(API.getData).then(function (raw) {
+
+    /* до трёх попыток с паузой: сеть и Apps Script иногда отвечают не с первого раза */
+    function attempt(n) {
+      return callServer(API.getData).catch(function (err) {
+        if (n >= 3) throw err;
+        return new Promise(function (res) { setTimeout(res, 500 * n + Math.round(Math.random() * 300)); })
+          .then(function () { return attempt(n + 1); });
+      });
+    }
+
+    attempt(1).then(function (raw) {
       if (settled) return; settled = true; clearTimeout(to);
       var res = normalizeCatalog(raw);
-      if (!res.items.length) { showError(first, new Error('сервер вернул пустой каталог')); return; }
+      if (!res.items.length) { handleLoadFailure(first, new Error('сервер вернул пустой каталог')); return; }
       adoptProducts(res.items, false);
-      if (first) finishLoader(); else toast('Каталог обновлён: ' + res.items.length + ' ' + plural(res.items.length, 'позиция', 'позиции', 'позиций') + '.', 'success');
+      if (first) finishLoader();
+      else toast('Каталог обновлён: ' + res.items.length + ' ' + plural(res.items.length, 'позиция', 'позиции', 'позиций') + '.', 'success');
     }).catch(function (err) {
       if (settled) return; settled = true; clearTimeout(to);
-      var msg = (err && err.message) ? err.message : String(err);
-      if (msg === 'no-gas') { useDemo(first, 'no-gas'); return; }
-      if (/not defined|is not a function|TypeError|не определена/i.test(msg)) { useDemo(first, 'no-fn'); return; }
-      showError(first, err);
+      handleLoadFailure(first, err);
     });
+  }
+
+  /* Сохранённая копия каталога: показываем её, если сервер недоступен */
+  function cacheLoad_() {
+    var c = lsGet(LS.cache, null);
+    if (!c || !c.items || !c.items.length) return null;
+    if (Date.now() - (c.at || 0) > 7 * 24 * 3600 * 1000) return null;
+    return c;
+  }
+  function cacheLabel_(ts) {
+    try {
+      var d = new Date(ts);
+      return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    } catch (e) { return 'ранее'; }
+  }
+  function handleLoadFailure(first, err) {
+    var msg = (err && err.message) ? err.message : String(err);
+    var cached = cacheLoad_();
+    if (cached) {
+      adoptProducts(cached.items, false);
+      if (first) finishLoader();
+      toast('Сервер недоступен — показаны данные от ' + cacheLabel_(cached.at) + '. Нажмите «Обновить», чтобы попробовать снова.', 'warn');
+      return;
+    }
+    if (msg === 'no-gas') { useDemo(first, 'no-gas'); return; }
+    showError(first, err);
   }
 
   /* ================= Производные ================= */
