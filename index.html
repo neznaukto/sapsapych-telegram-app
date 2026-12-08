@@ -579,35 +579,163 @@ select.field-input{cursor:pointer}
 .modal-card input{width:100%;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px}
 .modal-card input:focus{outline:none;border-color:var(--lagoon-500);box-shadow:0 0 0 3px var(--tint-teal-bg)}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-/* ===== Подтверждение заявки ===== */
-.confirm-card{width:min(600px,calc(100vw - 32px));max-height:min(88vh,820px);display:flex;flex-direction:column;padding:0;overflow:hidden}
-.confirm-head{padding:20px 22px 12px;border-bottom:1px solid var(--line)}
-.confirm-head h3{margin:0 0 4px}
-.confirm-head p{margin:0;font-size:12.5px}
-.confirm-body{padding:14px 22px 8px;overflow:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.cf-list{list-style:none;margin:0;padding:0}
-.cf-item{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:10px 0;border-bottom:1px dashed var(--line)}
-.cf-item:last-child{border-bottom:0}
-.cf-name{grid-column:1/-1;font-size:13.5px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
-.cf-meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
-.cf-sum{font-family:var(--font-disp);font-size:14px;font-weight:700;white-space:nowrap;text-align:right}
-.confirm-total{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
-.confirm-info{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
-.confirm-contact{margin-top:14px;padding:12px 14px;border:1.5px dashed var(--line-2);border-radius:12px;background:var(--surface-2)}
-.confirm-contact .ci-label{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.confirm-contact b{font-size:14px}
-.confirm-contact .ci-phone{margin-top:2px;font-size:13.5px;color:var(--ink-2)}
-.confirm-body .order-error{margin:12px 0 4px}
-.confirm-foot{padding:14px 22px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;background:var(--surface)}
-.confirm-foot .confirm-primary{flex:1 1 230px}
-.confirm-foot .confirm-cancel{flex:0 1 190px}
+/* ===== Подтверждение заявки: дизайн из шаблона, стили изолированы в #confirmCard ===== */
+#confirmModal .modal-card.confirm-card{width:min(560px,calc(100vw - 32px));max-height:min(90vh,860px);padding:0;border:0;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 30px 70px rgba(11,44,46,.35)}
+#confirmCard{
+--conifer:#10393B;--conifer-800:#0B2C2E;--conifer-700:#164A4C;
+--amber:#F2A43A;--amber-600:#D9861B;--amber-100:#FFF3DE;
+--sand:#F7F2E8;--sand-2:#EFE7D8;--white:#FFFFFF;
+--ok:#2E9E5B;--ok-bg:#E4F5EA;--danger:#D2453F;--danger-bg:#FCE9E7;
+--info:#2C6FB5;--info-bg:#E6F0FA;--violet:#7C5CFC;--violet-bg:#ECE7FF;
+--teal:#0F8A93;--teal-600:#0E6E76;--teal-100:#E1F2F3;
+--line:#E6DFD1;--line-2:#D6CDBB;--ink:#132A31;--ink-2:#41565E;--muted:#7A8B90;
+--r-card:18px;--r-ctl:12px;--r-pill:999px;--sh-card:0 2px 10px rgba(16,57,59,.06);
+color:var(--ink);font-family:var(--font-body)}
+#confirmCard .oc{display:flex;flex-direction:column;min-height:0;max-height:min(90vh,860px);animation:ocIn .25s ease}
+@keyframes ocIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+#confirmCard .oc-handle{display:none}
+#confirmCard .oc-head{flex:none;padding:20px 22px 16px;background:linear-gradient(120deg,var(--conifer-800),var(--conifer) 60%,var(--conifer-700));color:#EAF4F3;position:relative}
+#confirmCard .oc-head::after{content:'';position:absolute;inset:0;background:radial-gradient(300px 160px at 92% -20%,rgba(242,164,58,.32),transparent 70%);pointer-events:none}
+#confirmCard .oc-head-in{position:relative;display:flex;gap:14px;align-items:flex-start}
+#confirmCard .oc-logo{width:44px;height:44px;border-radius:50%;background:#fff;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+#confirmCard .oc-head-t{flex:1;min-width:0}
+#confirmCard .oc-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r-pill);background:rgba(242,164,58,.16);border:1px solid rgba(242,164,58,.5);color:#FFCE8A;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+#confirmCard .oc-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:ocBlink 1.8s ease-in-out infinite}
+#confirmCard .oc-badge .ic{width:12px;height:12px}
+#confirmCard .oc-badge.ok{background:rgba(46,158,91,.18);border-color:rgba(46,158,91,.5);color:#8FE3B0}
+@keyframes ocBlink{0%,100%{opacity:1}50%{opacity:.35}}
+#confirmCard .oc-head h2{margin:0;font-family:var(--font-disp);font-weight:800;font-size:26px;line-height:1.14;color:#fff;overflow-wrap:anywhere}
+#confirmCard .oc-head p{margin:8px 0 0;font-size:13px;line-height:1.5;color:rgba(234,244,243,.8);max-width:48ch}
+#confirmCard .oc-x{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#EAF4F3;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .15s;padding:0}
+#confirmCard .oc-x:hover{background:rgba(255,255,255,.2);transform:rotate(90deg)}
+#confirmCard .oc-x:disabled{opacity:.4;pointer-events:none}
+#confirmCard .oc-x .ic{width:16px;height:16px}
+#confirmCard .oc-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 22px 14px}
+#confirmCard .oc[data-state="sending"] .oc-body{opacity:.72;pointer-events:none}
+#confirmCard .oc-main{background:var(--white);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--sh-card);overflow:hidden}
+#confirmCard .oc-main-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;row-gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#FFFDF8,#FFF9EE)}
+#confirmCard .oc-main-h>.ic{width:15px;height:15px;color:var(--teal)}
+#confirmCard .oc-main-h b{font-family:var(--font-disp);font-size:13px;font-weight:700;color:var(--conifer)}
+#confirmCard .oc-main-h .cnt{font-size:11px;font-weight:800;color:var(--teal-600);background:var(--teal-100);border-radius:var(--r-pill);padding:3px 9px;white-space:nowrap}
+#confirmCard .oc-main-h .units{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+#confirmCard .oc-list{margin:0;padding:4px 10px 4px 16px;list-style:none}
+#confirmCard .oc-list[data-scroll="on"]{max-height:296px;overflow-y:auto;overscroll-behavior:contain}
+#confirmCard .oc-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n q s";gap:12px;align-items:center;padding:9px 8px 9px 0;border-bottom:1px dashed var(--line)}
+#confirmCard .oc-row:last-child{border-bottom:0}
+#confirmCard .oc-row-n{grid-area:n;min-width:0}
+#confirmCard .oc-row-n b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+#confirmCard .oc-row-n span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+#confirmCard .oc-row-q{grid-area:q;min-width:0;font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;text-align:right}
+#confirmCard .oc-row-q b{color:var(--conifer);font-weight:800}
+#confirmCard .oc-row-s{grid-area:s;min-width:0;font-family:var(--font-disp);font-size:14px;font-weight:700;color:var(--conifer);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+#confirmCard .oc-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:linear-gradient(180deg,#FFFDF8,#FFF6E6);padding:11px;font-size:12.5px;font-weight:800;color:var(--teal-600);cursor:pointer;transition:background .2s,color .2s}
+#confirmCard .oc-more:hover{background:var(--teal-100);color:var(--conifer)}
+#confirmCard .oc-more .ic{width:14px;height:14px}
+#confirmCard .oc-fade{position:relative}
+#confirmCard .oc-fade::after{content:'';position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff);pointer-events:none}
+#confirmCard .oc-total{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:15px 16px;background:linear-gradient(120deg,var(--amber-100),#FFEFD2);border-top:1px solid rgba(242,164,58,.45)}
+#confirmCard .oc-total-l{min-width:0}
+#confirmCard .oc-total-l span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--amber-600)}
+#confirmCard .oc-total-l small{display:block;font-size:11.5px;line-height:1.45;color:var(--ink-2);margin-top:4px;overflow-wrap:anywhere}
+#confirmCard .oc-total-v{font-family:var(--font-disp);font-weight:800;font-size:32px;line-height:1.05;color:var(--conifer-800);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+#confirmCard .oc-total-v i{font-style:normal;font-size:20px;color:var(--amber-600);margin-left:4px}
+#confirmCard .oc-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+#confirmCard .oc-card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:13px 15px;box-shadow:var(--sh-card);min-width:0}
+#confirmCard .oc-card h3{margin:0 0 9px;display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+#confirmCard .oc-card h3 .ic{width:14px;height:14px;color:var(--teal)}
+#confirmCard .oc-card-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:11px}
+#confirmCard .oc-card-h h3{margin:0;flex:1;min-width:0}
+#confirmCard .oc-card.wide{grid-column:1/-1}
+#confirmCard .oc-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;font-size:12.5px;padding:3px 0}
+#confirmCard .oc-kv span{color:var(--muted)}
+#confirmCard .oc-kv b{color:var(--ink);font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#confirmCard .oc-way{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r-pill);font-size:11.5px;font-weight:800;margin-bottom:8px;white-space:nowrap}
+#confirmCard .oc-way .ic{width:13px;height:13px}
+#confirmCard .oc-card-h .oc-way{margin-bottom:0}
+#confirmCard .oc-way.delivery{background:var(--info-bg);color:var(--info)}
+#confirmCard .oc-way.pickup{background:var(--ok-bg);color:var(--ok)}
+#confirmCard .oc-sched{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:16px;align-items:start}
+#confirmCard .oc-sched-i{min-width:0}
+#confirmCard .oc-sched-i span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+#confirmCard .oc-sched-i b{display:block;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+#confirmCard .oc-addr{display:flex;gap:11px;align-items:flex-start}
+#confirmCard .oc-addr p{margin:0;font-size:12.5px;line-height:1.55;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+#confirmCard .oc-addr b{font-weight:800}
+#confirmCard .oc-addr b.tg{color:#1B7FB8}
+#confirmCard .oc-addr b.wa{color:#17864A}
+#confirmCard .oc-addr b.max{color:#6244D6}
+#confirmCard .oc-msg{display:flex;align-items:center;gap:10px;min-width:0}
+#confirmCard .oc-msg-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+#confirmCard .oc-addr .oc-msg-ic{width:32px;height:32px;border-radius:9px}
+#confirmCard .oc-msg-ic .ic{width:17px;height:17px}
+#confirmCard .oc-msg-ic.tg{background:var(--info-bg);color:#2AABEE}
+#confirmCard .oc-msg-ic.wa{background:var(--ok-bg);color:#1FA855}
+#confirmCard .oc-msg-ic.max{background:var(--violet-bg);color:var(--violet)}
+#confirmCard .oc-msg-t{min-width:0}
+#confirmCard .oc-msg-t b{display:block;font-size:13px;font-weight:800;color:var(--ink)}
+#confirmCard .oc-msg-t span{display:block;font-size:11px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+#confirmCard .oc-contact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#confirmCard .oc-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--conifer));color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-disp);font-weight:700;font-size:14px;flex:none}
+#confirmCard .oc-contact-t{min-width:0}
+#confirmCard .oc-contact-t b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+#confirmCard .oc-contact-t a{display:block;font-size:12.5px;color:var(--teal-600);font-weight:700;text-decoration:none;margin-top:2px;font-variant-numeric:tabular-nums}
+#confirmCard .oc-contact-t a:hover{text-decoration:underline}
+#confirmCard .oc-error{display:flex;gap:12px;margin-top:14px;padding:13px 15px;border-radius:16px;background:var(--danger-bg);border:1px solid rgba(210,69,63,.35);border-left:4px solid var(--danger)}
+#confirmCard .oc-error>.ic{width:20px;height:20px;color:var(--danger);margin-top:1px}
+#confirmCard .oc-error-t{min-width:0}
+#confirmCard .oc-error-t b{display:block;font-size:13px;font-weight:800;color:#9E2F2A}
+#confirmCard .oc-error-t p{margin:5px 0 0;font-size:12.5px;line-height:1.5;color:#7E3A36}
+#confirmCard .oc-error-t small{display:block;margin-top:7px;font-size:11.5px;font-weight:700;color:var(--ok)}
+#confirmCard .oc-progress{flex:none;height:3px;background:var(--sand-2);overflow:hidden}
+#confirmCard .oc-progress i{display:block;height:100%;width:38%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:3px;animation:ocSlide 1.15s ease-in-out infinite}
+@keyframes ocSlide{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+#confirmCard .oc-foot{flex:none;padding:14px 22px calc(16px + env(safe-area-inset-bottom));background:var(--white);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(16,57,59,.06)}
+#confirmCard .oc-foot-note{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;line-height:1.4;color:var(--muted);margin-bottom:11px}
+#confirmCard .oc-foot-note .ic{width:14px;height:14px;color:var(--teal);margin-top:1px}
+#confirmCard .oc-actions{display:flex;gap:10px}
+#confirmCard .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--r-ctl);padding:14px 18px;font-size:14px;font-weight:800;cursor:pointer;line-height:1.15;font-family:inherit;transition:transform .15s,box-shadow .2s,background .2s,color .2s,border-color .2s}
+#confirmCard .btn:active{transform:scale(.985)}
+#confirmCard .btn:disabled{opacity:.55;pointer-events:none}
+#confirmCard .btn .ic{width:17px;height:17px}
+#confirmCard .oc-actions .btn-primary{flex:1.6;background:linear-gradient(135deg,#F8BE68,var(--amber) 55%,var(--amber-600));color:var(--conifer-800);box-shadow:0 8px 20px rgba(242,164,58,.35)}
+#confirmCard .oc-actions .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.03)}
+#confirmCard .oc-actions .btn-ghost{flex:1;background:var(--white);border:1.5px solid var(--line-2);color:var(--conifer)}
+#confirmCard .oc-actions .btn-ghost:hover{border-color:var(--teal);color:var(--teal-600);background:var(--teal-100)}
+#confirmCard .oc-actions .btn-danger{flex:1.6;background:linear-gradient(135deg,#E06A64,var(--danger));color:#fff;box-shadow:0 8px 20px rgba(210,69,63,.32)}
+#confirmCard .oc-actions .btn-danger:hover{transform:translateY(-1px);filter:brightness(1.05)}
+#confirmCard .spinner{width:16px;height:16px;border:2.5px solid rgba(16,57,59,.25);border-top-color:var(--conifer-800);border-radius:50%;animation:ocSpin .7s linear infinite;background:none}
+@keyframes ocSpin{to{transform:rotate(360deg)}}
 @media (max-width:640px){
-.modal{align-items:flex-end}
-.confirm-card{width:100%;max-height:min(94dvh,100vh);border-radius:18px 18px 0 0;border-bottom:0}
-.confirm-head{padding:16px 16px 10px}
-.confirm-body{padding:12px 16px 6px}
-.confirm-foot{padding:12px 16px calc(16px + env(safe-area-inset-bottom));flex-direction:column-reverse}
-.confirm-foot .confirm-primary,.confirm-foot .confirm-cancel{flex:1 1 auto;width:100%}
+#confirmModal{align-items:flex-end}
+#confirmModal .modal-card.confirm-card{width:100%;max-height:94dvh;border-radius:20px 20px 0 0}
+#confirmCard .oc{max-height:94dvh}
+#confirmCard .oc-handle{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);margin:9px auto 0}
+#confirmCard .oc-head{padding:10px 16px 14px}
+#confirmCard .oc-head-in{gap:11px}
+#confirmCard .oc-logo{width:36px;height:36px}
+#confirmCard .oc-head h2{font-size:20px}
+#confirmCard .oc-head p{font-size:12px;max-width:none}
+#confirmCard .oc-x{width:32px;height:32px}
+#confirmCard .oc-body{padding:14px 14px 12px}
+#confirmCard .oc-main-h{padding:11px 13px}
+#confirmCard .oc-main-h .units{margin-left:0;flex-basis:100%}
+#confirmCard .oc-list{padding:2px 6px 2px 12px}
+#confirmCard .oc-list[data-scroll="on"]{max-height:260px}
+#confirmCard .oc-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n s" "q s";column-gap:10px;row-gap:3px;align-items:start;padding:10px 6px 10px 0}
+#confirmCard .oc-row-n b{font-size:12.5px}
+#confirmCard .oc-row-q{text-align:left;font-size:11.5px}
+#confirmCard .oc-row-s{align-self:center;font-size:13.5px}
+#confirmCard .oc-total{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 13px}
+#confirmCard .oc-total-v{justify-self:start;font-size:28px}
+#confirmCard .oc-meta{grid-template-columns:minmax(0,1fr);gap:10px}
+#confirmCard .oc-kv b{white-space:normal;overflow-wrap:anywhere}
+#confirmCard .oc-sched{grid-template-columns:minmax(0,1fr);gap:7px}
+#confirmCard .oc-sched-i{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#confirmCard .oc-sched-i span{margin-bottom:0;flex:none}
+#confirmCard .oc-sched-i b{text-align:right;white-space:normal;overflow-wrap:anywhere}
+#confirmCard .oc-foot{padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+#confirmCard .oc-actions{flex-direction:column-reverse}
+#confirmCard .oc-actions .btn{width:100%}
 }
 .toasts{position:fixed;right:18px;bottom:18px;z-index:120;display:flex;flex-direction:column;gap:10px;max-width:min(390px,calc(100vw - 24px))}
 .toast{display:flex;align-items:center;gap:10px;background:#0A2E35;color:#EAF6F5;border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--lagoon-400);border-radius:12px;padding:12px 14px;box-shadow:0 14px 34px rgba(4,24,29,.5);opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s}
@@ -1874,71 +2002,123 @@ warehouse:wh,pickupDate:date,pickupSlot:slot,total:total,units:units,createdAt:n
 };
 /* Показываем окно подтверждения — запрос уходит только после «Подтвердить и отправить». */
 state.pendingOrder={payload:payload,items:items,units:units,total:total,wh:wh,pickup:pickup,date:date,slot:slot,city:city,messenger:messenger,name:name,last:last,middle:middle,phone:phone};
-state.orderBusy=false;state.confirmError=null;
+state.orderBusy=false;state.confirmError=null;state.confirmState='draft';state.confirmExpanded=false;
 clearOrderError();
 renderConfirmModal();
 openOverlay(el.confirmModal,'#confirmSend');
 }
 
-/* ===== Окно подтверждения заявки ===== */
-function confirmInfoHTML(o){
-var pickup=o.pickup;
-var rows='<div class="cs-row"><span>Получение</span><b>'+(pickup?'Самовывоз':'Доставка ТК')+'</b></div>';
-if(pickup){
-rows+='<div class="cs-row"><span>Дата</span><b>'+esc(pickupDateFull(o.date))+'</b></div>';
-rows+='<div class="cs-row"><span>Время</span><b>'+esc(o.slot)+'</b></div>';
-rows+='<div class="cs-row"><span>Адрес выдачи</span><b>'+esc(WAREHOUSES.bal.name)+'</b></div>';
-rows+='<div class="cs-row"><span>Режим</span><b>10:00–17:30, обед 12:00–13:00</b></div>';
-}else{
-rows+='<div class="cs-row"><span>Город получения</span><b>'+esc(o.city)+'</b></div>';
+/* ===== Окно подтверждения заявки (дизайн из шаблона) ===== */
+var OC_MSG={
+tg:{n:'Telegram',s:'договор и счёт придут в чат',c:'tg'},
+wa:{n:'WhatsApp',s:'договор и счёт придут в чат',c:'wa'},
+max:{n:'MAX',s:'договор и счёт придут в чат',c:'max'}
+};
+var OC_COLLAPSE_AT=6,OC_COLLAPSE_SHOW=5;
+var OC_SUB='Заявка уйдёт только после подтверждения. Если вернётесь в корзину — все данные останутся на месте.';
+function ocRowsHTML(items){
+return items.map(function(it){
+return '<li class="oc-row">'
++'<div class="oc-row-n"><b>'+esc(it.name)+'</b><span>Артикул '+esc(it.art)+'</span></div>'
++'<div class="oc-row-q"><b>'+it.qty+'</b> шт. × '+fmtInt(it.price)+' ₽</div>'
++'<div class="oc-row-s">'+fmtInt(it.qty*it.price)+' ₽</div>'
++'</li>';
+}).join('');
 }
-rows+='<div class="cs-row"><span>Склад отгрузки</span><b>'+esc(WAREHOUSES[o.wh].name)+'</b></div>';
-rows+='<div class="cs-row"><span>'+(pickup?'Уведомление':'Договор')+'</span><b>'+esc(MSG_LABEL[o.messenger]||'Telegram')+'</b></div>';
-return rows;
+function ocListHTML(o){
+var n=o.items.length;
+if(n<=OC_COLLAPSE_AT)return '<ul class="oc-list">'+ocRowsHTML(o.items)+'</ul>';
+if(!state.confirmExpanded){
+return '<div class="oc-fade"><ul class="oc-list">'+ocRowsHTML(o.items.slice(0,OC_COLLAPSE_SHOW))+'</ul></div>'
++'<button type="button" class="oc-more" data-action="confirm-expand">'+icon('chev-down')+'Показать все '+n+' '+plural(n,'позицию','позиции','позиций')+'</button>';
+}
+return '<ul class="oc-list" data-scroll="on" tabindex="0" aria-label="Состав заявки, прокручивается">'+ocRowsHTML(o.items)+'</ul>'
++'<button type="button" class="oc-more" data-action="confirm-collapse">'+icon('chev-down')+'Свернуть список</button>';
+}
+function ocMetaHTML(o){
+var m=OC_MSG[o.messenger]||OC_MSG.tg;
+var contract='<div class="oc-card"><h3>'+icon(m.c)+'Договор и счёт</h3><div class="oc-msg">'
++'<span class="oc-msg-ic '+m.c+'">'+icon(m.c)+'</span><span class="oc-msg-t"><b>'+m.n+'</b><span>'+m.s+'</span></span></div>'
++'<div class="oc-kv" style="margin-top:8px"><span>Менеджер</span><b>свяжется в течение дня</b></div></div>';
+var fio=[o.last,o.name,o.middle].filter(Boolean).join(' ');
+var initials=fio.split(' ').slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase();
+var tel=String(o.phone||'').replace(/[^\d+]/g,'');
+var contact='<div class="oc-card wide"><h3>'+icon('users')+'Контакт</h3><div class="oc-contact">'
++'<span class="oc-avatar">'+esc(initials||'С')+'</span>'
++'<span class="oc-contact-t"><b>'+esc(fio)+'</b><a href="tel:'+esc(tel)+'">'+esc(o.phone)+'</a></span></div></div>';
+if(o.pickup){
+var pickup='<div class="oc-card wide"><div class="oc-card-h"><h3>'+icon('box')+'Самовывоз</h3><span class="oc-way pickup">'+icon('check')+'Самовывоз</span></div>'
++'<div class="oc-sched">'
++'<div class="oc-sched-i"><span>Дата</span><b>'+esc(pickupDateFull(o.date))+'</b></div>'
++'<div class="oc-sched-i"><span>Время</span><b>'+esc(o.slot)+'</b></div>'
++'<div class="oc-sched-i"><span>Режим</span><b>Пн–Пт 10:00–17:30, обед 12:00–13:00</b></div>'
++'</div></div>';
+var addr='<div class="oc-card"><h3>'+icon('pin')+'Адрес самовывоза</h3><div class="oc-addr"><span class="oc-msg-ic '+m.c+'">'+icon(m.c)+'</span>'
++'<p>Адрес склада вам вышлет менеджер в <b class="'+m.c+'">'+m.n+'</b>, после того, как заявка будет обработана.</p></div></div>';
+return '<div class="oc-meta">'+pickup+contract+addr+contact+'</div>';
+}
+var delivery='<div class="oc-card"><h3>'+icon('truck')+'Получение</h3><span class="oc-way delivery">'+icon('truck')+'Доставка ТК</span>'
++'<div class="oc-kv"><span>Город получения</span><b>'+esc(o.city)+'</b></div>'
++'<div class="oc-kv"><span>Склад отгрузки</span><b>'+esc(WAREHOUSES[o.wh].name)+'</b></div></div>';
+return '<div class="oc-meta">'+delivery+contract+contact+'</div>';
+}
+function ocErrorHTML(msg){
+return '<div class="oc-error" role="alert">'+icon('alert')+'<div class="oc-error-t">'
++'<b>Не удалось отправить заявку</b>'
++'<p>'+esc(msg||'Сервис отправки временно недоступен, можете повторить заново.')+'</p>'
++'<small>Корзина и форма сохранены. Можно повторить или вернуться и поправить.</small></div></div>';
+}
+function ocFootHTML(o,st){
+var m=OC_MSG[o.messenger]||OC_MSG.tg;
+if(st==='sending'){
+return '<div class="oc-progress"><i></i></div><div class="oc-foot">'
++'<div class="oc-foot-note">'+icon('clock')+'Отправляем… не закрывайте окно, это пара секунд</div>'
++'<div class="oc-actions"><button type="button" class="btn btn-primary" id="confirmSend" aria-busy="true" disabled><span class="spinner"></span>Отправляем…</button>'
++'<button type="button" class="btn btn-ghost" disabled>Вернуться к форме</button></div></div>';
+}
+if(st==='error'){
+return '<div class="oc-foot"><div class="oc-foot-note">'+icon('alert')+'Заявка не ушла. Ничего не потеряно — попробуйте ещё раз</div>'
++'<div class="oc-actions"><button type="button" class="btn btn-danger" id="confirmSend" data-action="confirm-send">'+icon('refresh')+'Повторить отправку</button>'
++'<button type="button" class="btn btn-ghost" data-action="confirm-cancel">Вернуться к форме</button></div></div>';
+}
+return '<div class="oc-foot"><div class="oc-foot-note">'+icon('copy')+'Это заявка, а не счёт на оплату. Договор и счёт придут в '+m.n+'.</div>'
++'<div class="oc-actions"><button type="button" class="btn btn-primary" id="confirmSend" data-action="confirm-send">'+icon('check')+'Подтвердить и отправить</button>'
++'<button type="button" class="btn btn-ghost" data-action="confirm-cancel">Вернуться к форме</button></div></div>';
 }
 function renderConfirmModal(){
 var o=state.pendingOrder;if(!o)return;
-var items=o.items.map(function(it){
-return '<li class="cf-item"><div class="cf-name">'+esc(it.name)+'</div>'
-+'<div class="cf-meta"><span>Артикул '+esc(it.art)+'</span><span>'+it.qty+' × '+fmtPrice(it.price)+'</span></div>'
-+'<div class="cf-sum">'+fmtPrice(it.price*it.qty)+'</div></li>';
-}).join('');
-var fio=[o.last,o.name,o.middle].filter(Boolean).join(' ');
-el.confirmCard.innerHTML=
-'<div class="confirm-head"><h3>'+icon('check')+'Проверьте заявку</h3><p>Заявка уйдёт только после подтверждения. Если что-то не так — вернитесь к форме, данные сохранятся.</p></div>'
-+'<div class="confirm-body">'
-+'<ul class="cf-list">'+items+'</ul>'
-+'<div class="confirm-total">'
-+'<div class="cs-row"><span>Позиций</span><b>'+o.items.length+'</b></div>'
-+'<div class="cs-row"><span>Единиц товара</span><b>'+o.units+' шт</b></div>'
-+'<div class="cs-row cs-total"><span>Сумма</span><b>'+fmtPrice(o.total)+'</b></div></div>'
-+'<div class="confirm-info">'+confirmInfoHTML(o)+'</div>'
-+'<div class="confirm-contact"><div class="ci-label">Контакт</div><div><b>'+esc(fio)+'</b></div><div class="ci-phone">'+esc(o.phone)+'</div></div>'
-+'<div id="confirmError" class="order-error" hidden></div>'
-+'</div>'
-+'<div class="confirm-foot">'
-+'<button type="button" class="btn btn-ghost confirm-cancel" data-action="confirm-cancel">Вернуться к форме</button>'
-+'<button type="button" class="btn btn-amber confirm-primary" id="confirmSend" data-action="confirm-send">'+icon('check')+'<span>Подтвердить и отправить</span></button>'
-+'</div>';
+var st=state.confirmState||'draft';
+var positions=o.items.length,units=o.units,sending=st==='sending';
+var note=o.pickup?' · самовывоз со склада '+WAREHOUSES.bal.name:'';
+var body='<div class="oc-body">'
++'<section class="oc-main" aria-label="Состав и итог">'
++'<div class="oc-main-h">'+icon('rows')+'<b>Состав заявки</b>'
++'<span class="cnt">'+positions+' '+plural(positions,'позиция','позиции','позиций')+'</span>'
++'<span class="units">'+units+' '+plural(units,'единица','единицы','единиц')+' товара</span></div>'
++ocListHTML(o)
++'<div class="oc-total"><div class="oc-total-l"><span>Итого:</span>'
++'<small>'+positions+' '+plural(positions,'позиция','позиции','позиций')+' · '+units+' '+plural(units,'единица','единицы','единиц')+note+'</small></div>'
++'<div class="oc-total-v">'+fmtInt(o.total)+'<i>₽</i></div></div>'
++'</section>'
++(st==='error'?ocErrorHTML(state.confirmError):'')
++ocMetaHTML(o)+'</div>';
+var badge='<span class="oc-badge"><span class="dot"></span>Черновик · не отправлено</span>';
+el.confirmCard.innerHTML='<div class="oc" data-state="'+st+'"'+(sending?' aria-busy="true"':'')+'>'
++'<div class="oc-handle" aria-hidden="true"></div>'
++'<header class="oc-head"><div class="oc-head-in">'
++'<svg class="oc-logo" aria-hidden="true"><use href="#i-logo"></use></svg>'
++'<div class="oc-head-t">'+badge+'<h2 id="confirmTitle">Проверьте заявку</h2><p>'+OC_SUB+'</p></div>'
++'<button type="button" class="oc-x" data-action="confirm-cancel" aria-label="Вернуться к форме"'+(sending?' disabled':'')+'>'+icon('close')+'</button>'
++'</div></header>'+body+ocFootHTML(o,st)+'</div>';
 }
-function setConfirmBusy(b){
-var send=$('#confirmSend'),cancel=$('.confirm-cancel',el.confirmCard);
-if(send){send.disabled=b;send.innerHTML=b?'<span class="spinner"></span><span>Отправляем…</span>':icon('check')+'<span>'+(state.confirmError?'Повторить отправку':'Подтвердить и отправить')+'</span>';}
-if(cancel)cancel.disabled=b;
-}
-function showConfirmError(msg){
-var box=$('#confirmError');if(!box)return;
-box.hidden=false;box.innerHTML='<b>Заявка не отправлена</b><span>'+esc(msg)+'</span>';
-}
-function clearConfirmError(){var box=$('#confirmError');if(box){box.hidden=true;box.innerHTML='';}}
-function closeConfirm(){if(state.orderBusy)return;state.pendingOrder=null;closeOverlay(el.confirmModal);}
+function closeConfirm(){if(state.orderBusy)return;state.pendingOrder=null;state.confirmExpanded=false;state.confirmState='draft';closeOverlay(el.confirmModal);}
 function sendPendingOrder(){
 var o=state.pendingOrder;
 if(!o||state.orderBusy)return;
-state.orderBusy=true;state.orderError=null;state.confirmError=null;
-clearConfirmError();setConfirmBusy(true);
+state.orderBusy=true;state.orderError=null;state.confirmError=null;state.confirmState='sending';
+renderConfirmModal();
 function succeed(number){
-state.orderBusy=false;state.pendingOrder=null;state.orderError=null;
+state.orderBusy=false;state.pendingOrder=null;state.orderError=null;state.confirmState='draft';
 state.lastOrder={number:number,mode:o.pickup?'pickup':'delivery',items:o.items,units:o.units,total:o.total,warehouse:o.wh,city:o.city,messenger:o.messenger,pickupDate:o.date,pickupSlot:o.slot,name:o.name};
 state.cart=[];persistCart();state.cartStep='success';state.coCache={};state.coMode='delivery';
 closeOverlay(el.confirmModal);
@@ -1947,9 +2127,8 @@ toast('Заявка №'+state.lastOrder.number+' принята. '+(o.pickup?'�
 }
 function fail(err){
 state.orderBusy=false;
-state.confirmError=String((err&&err.message)||'ошибка отправки');
-setConfirmBusy(false);
-showConfirmError(state.confirmError+'. Заявка не отправлена — можно повторить.');
+state.confirmError=String((err&&err.message)||'ошибка отправки');state.confirmState='error';
+renderConfirmModal();var rb=$('#confirmSend');if(rb)rb.focus();
 if($('#checkoutForm'))showOrderError(state.confirmError+'. Корзина сохранена — поправьте данные и отправьте снова.',true);
 }
 function handleResponse(res){
@@ -2107,6 +2286,8 @@ case 'toggle-theme':state.theme=state.theme==='light'?'dark':'light';document.do
 case 'toggle-fav-only':if(!state.favOnly&&state.favCount===0){toast('В избранном пока пусто — нажмите на сердечко на карточке.','info');break;}state.favOnly=!state.favOnly;syncControls();applyAndRender();break;
 case 'open-cart':openCart();break;
 case 'confirm-send':sendPendingOrder();break;
+case 'confirm-expand':state.confirmExpanded=true;renderConfirmModal();break;
+case 'confirm-collapse':state.confirmExpanded=false;renderConfirmModal();break;
 case 'confirm-cancel':closeConfirm();break;
 case 'reload-data':loadData(false);break;
 case 'order-retry':{var of=$('#checkoutForm');if(of)submitCheckout(of);break;}
