@@ -964,6 +964,9 @@ select.field-input{cursor:pointer}
 var DATA_URL='https://script.google.com/macros/s/AKfycbyEOnX6teO0pN5tFeYYrJVYWC5YfQT_9b9zUGJsgjShze-M9akoXAy9dS4Q2JHrkFSP/exec';
 var API={submitOrder:'submitOrder'};
 var PAGE_SIZE=12,LIVE_TIMEOUT=15000,PICKUP_DAYS=7;
+/* Размеры фото Google. -rj заставляет JPEG, поэтому его не используем.
+   Без суффикса Google отдаёт PNG для картинок с прозрачностью, поэтому просим явный WebP: -rw. */
+var IMG_TILE='w700-rw',IMG_LARGE='w800-rw';
 var PHONE_TEL='+79516943795',PHONE_SHOW='+7 (951) 694-37-95';
 var LS={theme:'sapsapych:theme',wh:'sapsapych:warehouse',view:'sapsapych:view',fav:'sapsapych:favorites',cart:'sapsapych:cart',views:'sapsapych:savedViews'};
 var WAREHOUSES={bal:{name:'Балашиха',short:'БЛШ',note:'Самовывоз и отправка по всей РФ',optQty:20},vld:{name:'Владивосток',short:'ВЛД',note:'Только доставка · отправляем по всей РФ',optQty:5}};
@@ -1034,6 +1037,15 @@ return fetch(DATA_URL+(DATA_URL.indexOf('?')>-1?'&':'?')+'api=products&w='+(stat
 function fetchLive(){return fetchJSONP().catch(function(){return fetchJSON();});}
 
 /* ================= Нормализация ================= */
+/* Приводит ссылку Google к нужному размеру без -rj: lh3 отдаёт WebP только без этого суффикса. */
+function withImageSize(url,size){
+if(!url)return null;
+var q='',i=url.indexOf('?');
+if(i>-1){q=url.slice(i);url=url.slice(0,i);}
+var m=url.match(/^(.*?)(=[swh]\d+[^/?]*)$/);
+var base=m?m[1]:url;
+return base+'='+size+q;
+}
 function pick(r,keys){for(var i=0;i<keys.length;i++){if(r[keys[i]]!=null&&r[keys[i]]!=='')return r[keys[i]];}return null;}
 function isSale(v){return v===true||v===1||/^(да|true|1|yes)$/i.test(String(v));}
 function normalizeProduct(r,i){
@@ -1076,8 +1088,10 @@ length:length>0?length:null,width:width>0?width:null,thickness:thickness>0?thick
 brand:brand,equipment:equipment,
 layers:pick(r,['layers','material','материал'])||(/двухслойн/i.test(equipment)?'Двухслойный':null),
 desc:String(pick(r,['desc','description','описание'])||''),
-_imgUrl:typeof imgRaw==='string'&&/^(https?:|data:)/.test(imgRaw)?imgRaw:null};
-p.image=p._imgUrl||letterSVG(p.name.charAt(0),p.cat);
+_imgUrl:typeof imgRaw==='string'&&/^(https?:|data:)/.test(imgRaw)?imgRaw:null,
+imgBase:typeof imgRaw==='string'&&/^https?:/.test(imgRaw)?imgRaw:null};
+p.image=p.imgBase?withImageSize(p.imgBase,IMG_LARGE):letterSVG(p.name.charAt(0),p.cat);
+p.thumb=p.imgBase?withImageSize(p.imgBase,IMG_TILE):p.image;
 return p;
 }
 function normalizeCatalog(raw){
@@ -1590,7 +1604,7 @@ function contactStripHTML(){return '<div class="contact-strip"><span class="cont
 function cardHTML(p,i){
 var si=stockInfo(p),cap=p.qty;
 return '<article class="card reveal" data-id="'+esc(p.id)+'" style="--d:'+(i%8)*45+'ms"><div class="card-media">'
-+'<button class="card-photo" data-action="open-product" data-id="'+esc(p.id)+'" aria-label="Открыть '+esc(p.name)+'"><img src="'+p.image+'" alt="'+esc(p.name)+'" loading="lazy"></button>'
++'<button class="card-photo" data-action="open-product" data-id="'+esc(p.id)+'" aria-label="Открыть '+esc(p.name)+'"><img src="'+p.thumb+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"></button>'
 +'<div class="card-badges">'+saleChipHTML(p)+layersHTML(p)+'</div>'+heartHTML(p)
 +'</div><div class="card-body"><div class="card-cat">'+esc(CAT_LABEL[p.cat])+'</div>'
 +'<button class="card-name" data-action="open-product" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button>'
@@ -1605,7 +1619,7 @@ return '<article class="card reveal" data-id="'+esc(p.id)+'" style="--d:'+(i%8)*
 }
 function rowHTML(p){
 var cap=p.qty,scls=p.qty===0?'zero':(p.qty<=3?'low':'ok');
-var thumb=p._imgUrl?'<img class="t-thumb" src="'+p.image+'" alt="">':'<span class="t-letter cat-'+p.cat+'">'+esc(p.name.charAt(0))+'</span>';
+var thumb=p.imgBase?'<img class="t-thumb" src="'+p.thumb+'" alt="" loading="lazy">':'<span class="t-letter cat-'+p.cat+'">'+esc(p.name.charAt(0))+'</span>';
 return '<tr data-action="open-product" data-id="'+esc(p.id)+'" class="'+(state.selected[p.id]?'selected':'')+'">'
 +'<td class="th-check" data-action="noop"><label class="check"><input type="checkbox" class="row-check" data-id="'+esc(p.id)+'"'+(state.selected[p.id]?' checked':'')+' aria-label="Выбрать '+esc(p.name)+'"><span class="check-box"></span></label></td>'
 +'<td><div class="t-model">'+thumb+'<div><div class="t-name">'+esc(p.name)+'</div><div class="t-art">'+artCopyHTML(p,true)+(p.sale?'<span class="schip low">Распродажа</span>':'')+'</div></div></div></td>'
@@ -1727,7 +1741,7 @@ function openCart(){state.cartStep=state.lastOrder?'success':'cart';renderCart()
 function cartLineHTML(it){
 var p=findProduct(it.id);if(!p)return '';
 var cap=p.qty,unit=unitPrice(p,it.qty),tier=p.opt&&it.qty>=effOptQty(p);
-return '<li class="cart-line" draggable="true" data-id="'+esc(p.id)+'"><span class="grip" title="Перетащите, чтобы изменить порядок">'+icon('grip')+'</span><img class="cl-img" src="'+p.image+'" alt="">'
+return '<li class="cart-line" draggable="true" data-id="'+esc(p.id)+'"><span class="grip" title="Перетащите, чтобы изменить порядок">'+icon('grip')+'</span><img class="cl-img" src="'+p.thumb+'" alt="" loading="lazy">'
 +'<div class="cl-info"><div class="cl-name">'+esc(p.name)+'</div><div class="cl-meta">'+fmtPrice(unit)+'/шт · '+p.qty+' шт на складе</div>'+(tier?'<span class="cl-tier">опт от '+effOptQty(p)+' шт</span>':'')+'</div>'
 +'<div class="cl-right"><div class="cl-ctrl">'+stepperHTML(p.id,'cart',cap,it.qty)+'<button class="icon-btn sm" data-action="cart-remove" data-id="'+esc(p.id)+'" aria-label="Убрать '+esc(p.name)+'">'+icon('trash')+'</button></div><div class="cl-sum">'+fmtPrice(unit*it.qty)+'</div></div></li>';
 }
