@@ -966,7 +966,7 @@ var API={submitOrder:'submitOrder'};
 var PAGE_SIZE=12,LIVE_TIMEOUT=15000,PICKUP_DAYS=7;
 /* Размеры фото Google. -rj заставляет JPEG, поэтому его не используем.
    Без суффикса Google отдаёт PNG для картинок с прозрачностью, поэтому просим явный WebP: -rw. */
-var IMG_TILE='w700-rw',IMG_LARGE='w800-rw';
+var IMG_TILE='w700-rw',IMG_LARGE='w800-rw',IMG_TILE_SM='w400-rw';
 var PHONE_TEL='+79516943795',PHONE_SHOW='+7 (951) 694-37-95';
 var LS={theme:'sapsapych:theme',wh:'sapsapych:warehouse',view:'sapsapych:view',fav:'sapsapych:favorites',cart:'sapsapych:cart',views:'sapsapych:savedViews'};
 var WAREHOUSES={bal:{name:'Балашиха',short:'БЛШ',note:'Самовывоз и отправка по всей РФ',optQty:20},vld:{name:'Владивосток',short:'ВЛД',note:'Только доставка · отправляем по всей РФ',optQty:5}};
@@ -1092,6 +1092,7 @@ _imgUrl:typeof imgRaw==='string'&&/^(https?:|data:)/.test(imgRaw)?imgRaw:null,
 imgBase:typeof imgRaw==='string'&&/^https?:/.test(imgRaw)?imgRaw:null};
 p.image=p.imgBase?withImageSize(p.imgBase,IMG_LARGE):letterSVG(p.name.charAt(0),p.cat);
 p.thumb=p.imgBase?withImageSize(p.imgBase,IMG_TILE):p.image;
+p.thumbSm=p.imgBase?withImageSize(p.imgBase,IMG_TILE_SM):p.image;
 return p;
 }
 function normalizeCatalog(raw){
@@ -1604,7 +1605,7 @@ function contactStripHTML(){return '<div class="contact-strip"><span class="cont
 function cardHTML(p,i){
 var si=stockInfo(p),cap=p.qty;
 return '<article class="card reveal" data-id="'+esc(p.id)+'" style="--d:'+(i%8)*45+'ms"><div class="card-media">'
-+'<button class="card-photo" data-action="open-product" data-id="'+esc(p.id)+'" aria-label="Открыть '+esc(p.name)+'"><img src="'+p.thumb+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"></button>'
++'<button class="card-photo" data-action="open-product" data-id="'+esc(p.id)+'" aria-label="Открыть '+esc(p.name)+'"><img src="'+p.thumb+'"'+(p.imgBase?' srcset="'+p.thumbSm+' 400w, '+p.thumb+' 700w" sizes="(max-width: 640px) 45vw, 300px"':'')+' alt="'+esc(p.name)+'" loading="lazy" decoding="async"></button>'
 +'<div class="card-badges">'+saleChipHTML(p)+layersHTML(p)+'</div>'+heartHTML(p)
 +'</div><div class="card-body"><div class="card-cat">'+esc(CAT_LABEL[p.cat])+'</div>'
 +'<button class="card-name" data-action="open-product" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button>'
