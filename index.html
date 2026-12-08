@@ -460,7 +460,7 @@ html[data-theme="dark"] .ic-sun{display:none}
 .pd-art{margin-bottom:10px}
 .pd-stock{font-size:14px;font-weight:800;margin:0 0 16px}
 .pd-stock .dot{width:9px;height:9px}
-.pd-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pd-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.pd-price-grid.single{grid-template-columns:1fr}
 .pd-price-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2)}
 .pd-price-card.opt{border-color:color-mix(in srgb,var(--amber-500) 50%,transparent);background:var(--tint-amber-bg)}
 .pd-price-card.sale{border-color:color-mix(in srgb,var(--coral-600) 45%,transparent);background:var(--tint-coral-bg)}
@@ -1046,9 +1046,14 @@ var cat=CAT_ALIASES[rawCat]||(CAT_LABEL[rawCat]&&rawCat!=='all'?rawCat:'sup');
 var price=num(pick(r,['price','цена','розница']));
 var oldPrice=num(pick(r,['oldPrice','old_price','старая цена','стараяЦена','priceOld']));
 if(oldPrice<=price)oldPrice=null;
-var opt=num(pick(r,['opt','wholesale','priceOpt','price5','опт','оптовая цена','оптоваяЦена']));
-if(opt<=0||opt>=price)opt=null;
+var sale=isSale(pick(r,['sale','распродажа']))||!!oldPrice;
+var optRaw=num(pick(r,['opt','wholesale','priceOpt','price5','опт','оптовая цена','оптоваяЦена']));
+/* Распродажа: одна цена, взятая из оптовой колонки; второй цены и опта у товара нет.
+   Если бэкенд уже отдал price = оптовой, price5 может отсутствовать — тогда price как есть. */
+if(sale&&optRaw>0)price=optRaw;
+var opt=(sale||optRaw<=0||optRaw>=price)?null:optRaw;
 var optQty=num(pick(r,['optQty','optMin','порог опта','порогОпта','порог']))||(function(){var t=String(pick(r,['price5Title','optTitle','порог опта'])||'').match(/(\d+)/);return t?+t[1]:0;})();
+if(sale)optQty=0;
 var qty=num(pick(r,['stock','qty','остаток','наличие']));
 var stockObj=r.stock;
 if(typeof stockObj==='number')qty=stockObj;
@@ -1065,7 +1070,6 @@ var load=num(pick(r,['load','maxLoadKg','максимальная нагрузк
 var brandRaw=pick(r,['brand','бренд','марка']);
 var brand=brandRaw?String(brandRaw).trim():null;if(brand==='')brand=null;
 var equipment=String(pick(r,['equipment','kit','комплектация'])||'');
-var sale=isSale(pick(r,['sale','распродажа']))||!!oldPrice;
 var imgRaw=pick(r,['imageUrl','image','img','photo','фото','ссылка на фото']);
 var p={id:String(r.id||(wh+'-'+art+'-'+i)),art:art,name:String(name),cat:cat,price:price,oldPrice:oldPrice,sale:sale,opt:opt,optQty:optQty>0?optQty:null,wh:wh,qty:qty,
 length:length>0?length:null,width:width>0?width:null,thickness:thickness>0?thickness:null,dimsLabel:dimsLabel,load:load>0?load:null,
@@ -1691,8 +1695,10 @@ if(p.brand)specs.push(['Бренд',esc(p.brand),'tag']);
 if(p.layers)specs.push(['Материал',esc(p.layers),'box']);
 var specsHtml=specs.map(function(s){return '<div class="pspec"><div class="pspec-val">'+s[1]+'</div><div class="pspec-label">'+icon(s[2])+s[0]+'</div></div>';}).join('');
 var kitHtml=p.equipment?'<h4>Комплектация</h4><div class="kit-list">'+p.equipment.split(/[,;]/).map(function(s){return s.trim();}).filter(Boolean).map(function(k){return '<span class="kit-item">'+icon('check')+esc(k)+'</span>';}).join('')+'</div>':'';
-var priceGrid='<div class="pd-price-grid"><div class="pd-price-card'+(p.sale?' sale':'')+'"><div class="pd-price-label">'+(p.sale?'Распродажа · за 1 шт':'Розница · за 1 шт')+'</div><div class="pd-price-val">'+fmtPrice(p.price)+'</div>'+(p.oldPrice?'<div class="pd-price-note">Было '+fmtPrice(p.oldPrice)+'</div>':'')+'</div>'
-+(p.opt?'<div class="pd-price-card opt"><div class="pd-price-label">Опт · от '+effOptQty(p)+' шт</div><div class="pd-price-val">'+fmtPrice(p.opt)+'</div><div class="pd-price-note">применяется в корзине автоматически</div></div>':'<div class="pd-price-card"><div class="pd-price-label">Опт</div><div class="pd-price-note" style="margin-top:8px">Оптовая цена не предусмотрена</div></div>')+'</div>';
+var priceGrid='<div class="pd-price-grid'+(p.sale?' single':'')+'">'
++'<div class="pd-price-card'+(p.sale?' sale':'')+'"><div class="pd-price-label">'+(p.sale?'Распродажа · за 1 шт':'Розница · за 1 шт')+'</div><div class="pd-price-val">'+fmtPrice(p.price)+'</div>'+(p.oldPrice?'<div class="pd-price-note">Было '+fmtPrice(p.oldPrice)+'</div>':'')+'</div>'
++(p.sale?'':(p.opt?'<div class="pd-price-card opt"><div class="pd-price-label">Опт · от '+effOptQty(p)+' шт</div><div class="pd-price-val">'+fmtPrice(p.opt)+'</div><div class="pd-price-note">применяется в корзине автоматически</div></div>':'<div class="pd-price-card"><div class="pd-price-label">Опт</div><div class="pd-price-note" style="margin-top:8px">Оптовая цена не предусмотрена</div></div>'))
++'</div>';
 el.productBody.innerHTML=
 '<button class="pd-photo" data-action="open-lightbox" data-id="'+esc(p.id)+'" aria-label="Увеличить фото"><img src="'+p.image+'" alt="'+esc(p.name)+'"><span class="pd-zoom">'+icon('eye')+'Увеличить</span></button>'
 +'<div class="pd-badges">'+saleChipHTML(p)+layersHTML(p)+'<span class="pd-cat">'+esc(CAT_LABEL[p.cat])+'</span><span class="wh-chip">'+icon('pin')+'Склад '+esc(WAREHOUSES[p.wh].name)+'</span></div>'
@@ -1784,7 +1790,8 @@ if(state.lastOrder){el.cartBody.innerHTML=successHTML(state.lastOrder);return;}
 if(state.dataError){el.cartBody.innerHTML='<div class="state-card"><div class="state-ic state-ic-coral">'+icon('alert')+'</div><h3>Каталог не загружен</h3><p>Заявки временно недоступны: цены и наличие не получены с сервера. Оформление включится сразу после загрузки каталога.</p><button class="btn btn-primary" data-action="reload-data">'+icon('refresh')+'Повторить загрузку</button></div>';return;}
 if(!state.cart.length){el.cartBody.innerHTML='<div class="state-card"><div class="state-ic state-ic-teal">'+icon('sup')+'</div><h3>Корзина пуста</h3><p>Добавьте товары из каталога. В одной заявке — товары только одного склада; оптовая цена применяется автоматически.</p><button class="btn btn-primary" data-action="close-overlays">Перейти к каталогу</button></div>';return;}
 var cw=cartWh(),units=cartUnits(),total=cartTotal(),save=cartSavings();
-var summary='<div class="cart-summary"><div class="cs-row"><span>Позиций</span><b>'+state.cart.length+'</b></div><div class="cs-row"><span>Единиц товара</span><b>'+units+' шт</b></div>'+(save>0?'<div class="cs-row cs-save"><span>Оптовая выгода</span><b>−'+fmtPrice(save)+'</b></div>':'')+'<div class="cs-row cs-total"><span>Итого</span><b>'+fmtPrice(total)+'</b></div></div><p class="cart-note">'+icon('pin')+'Все товары со склада '+WAREHOUSES[cw].name+' · опт от '+whOptQty(cw)+' шт применяется автоматически</p>';
+var hasOpt=false;state.cart.forEach(function(it){var pp=findProduct(it.id);if(pp&&pp.opt)hasOpt=true;});
+var summary='<div class="cart-summary"><div class="cs-row"><span>Позиций</span><b>'+state.cart.length+'</b></div><div class="cs-row"><span>Единиц товара</span><b>'+units+' шт</b></div>'+(save>0?'<div class="cs-row cs-save"><span>Оптовая выгода</span><b>−'+fmtPrice(save)+'</b></div>':'')+'<div class="cs-row cs-total"><span>Итого</span><b>'+fmtPrice(total)+'</b></div></div><p class="cart-note">'+icon('pin')+'Все товары со склада '+WAREHOUSES[cw].name+(hasOpt?' · опт от '+whOptQty(cw)+' шт применяется автоматически':'')+'</p>';
 if(state.cartStep==='form'){el.cartBody.innerHTML=summary+checkoutFormHTML();var ni=$('#coName');if(ni)setTimeout(function(){ni.focus();},50);}
 else{el.cartBody.innerHTML='<ul class="cart-list">'+state.cart.map(cartLineHTML).join('')+'</ul>'+summary+'<div class="cart-actions"><button class="btn btn-amber btn-block" data-action="checkout-open">'+icon('check')+'Оформить заявку</button><button class="btn btn-ghost btn-block" data-action="cart-clear">'+icon('trash')+'Очистить корзину</button></div>';}
 }
@@ -1834,7 +1841,7 @@ var digits=phone.replace(/\D/g,'');mark('phone',!(digits.length>=10&&digits.leng
 if(pickup){mark('date',pickupDates().map(isoDate).indexOf(date)===-1);mark('slot',pickupSlots().indexOf(slot)===-1);}
 else mark('city',city.length<2);
 if(!ok){toast('Проверьте выделенные поля формы.','warn');return;}
-var items=state.cart.map(function(it){var p=findProduct(it.id);var unit=p?unitPrice(p,it.qty):0;return{id:it.id,art:p?p.art:it.id,name:p?p.name:it.id,qty:it.qty,price:unit,tier:(p&&p.opt&&it.qty>=effOptQty(p))?'Опт':'Розница'};});
+var items=state.cart.map(function(it){var p=findProduct(it.id);var unit=p?unitPrice(p,it.qty):0;return{id:it.id,art:p?p.art:it.id,name:p?p.name:it.id,qty:it.qty,price:unit,tier:(p&&p.sale)?'Распродажа':((p&&p.opt&&it.qty>=effOptQty(p))?'Опт':'Розница')};});
 var units=cartUnits(),total=cartTotal();
 var fullName=[last,name,middle].filter(Boolean).join(' ').trim();
 /* Поля — по контракту CRM POST /api/orders (full_name, delivery pickup|shipping,
