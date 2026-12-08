@@ -579,6 +579,36 @@ select.field-input{cursor:pointer}
 .modal-card input{width:100%;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px}
 .modal-card input:focus{outline:none;border-color:var(--lagoon-500);box-shadow:0 0 0 3px var(--tint-teal-bg)}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+/* ===== Подтверждение заявки ===== */
+.confirm-card{width:min(600px,calc(100vw - 32px));max-height:min(88vh,820px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.confirm-head{padding:20px 22px 12px;border-bottom:1px solid var(--line)}
+.confirm-head h3{margin:0 0 4px}
+.confirm-head p{margin:0;font-size:12.5px}
+.confirm-body{padding:14px 22px 8px;overflow:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.cf-list{list-style:none;margin:0;padding:0}
+.cf-item{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.cf-item:last-child{border-bottom:0}
+.cf-name{grid-column:1/-1;font-size:13.5px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.cf-meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.cf-sum{font-family:var(--font-disp);font-size:14px;font-weight:700;white-space:nowrap;text-align:right}
+.confirm-total{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.confirm-info{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.confirm-contact{margin-top:14px;padding:12px 14px;border:1.5px dashed var(--line-2);border-radius:12px;background:var(--surface-2)}
+.confirm-contact .ci-label{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.confirm-contact b{font-size:14px}
+.confirm-contact .ci-phone{margin-top:2px;font-size:13.5px;color:var(--ink-2)}
+.confirm-body .order-error{margin:12px 0 4px}
+.confirm-foot{padding:14px 22px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;background:var(--surface)}
+.confirm-foot .confirm-primary{flex:1 1 230px}
+.confirm-foot .confirm-cancel{flex:0 1 190px}
+@media (max-width:640px){
+.modal{align-items:flex-end}
+.confirm-card{width:100%;max-height:min(94dvh,100vh);border-radius:18px 18px 0 0;border-bottom:0}
+.confirm-head{padding:16px 16px 10px}
+.confirm-body{padding:12px 16px 6px}
+.confirm-foot{padding:12px 16px calc(16px + env(safe-area-inset-bottom));flex-direction:column-reverse}
+.confirm-foot .confirm-primary,.confirm-foot .confirm-cancel{flex:1 1 auto;width:100%}
+}
 .toasts{position:fixed;right:18px;bottom:18px;z-index:120;display:flex;flex-direction:column;gap:10px;max-width:min(390px,calc(100vw - 24px))}
 .toast{display:flex;align-items:center;gap:10px;background:#0A2E35;color:#EAF6F5;border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--lagoon-400);border-radius:12px;padding:12px 14px;box-shadow:0 14px 34px rgba(4,24,29,.5);opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s}
 .toast.show{opacity:1;transform:none}
@@ -923,6 +953,10 @@ select.field-input{cursor:pointer}
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-label="Проверьте заявку" aria-hidden="true">
+<div class="modal-card confirm-card" id="confirmCard"></div>
+</div>
+
 <script>
 (function(){
 'use strict';
@@ -1070,7 +1104,7 @@ sort:'price-asc',view:lsGet(LS.view,'grid'),limit:PAGE_SIZE,
 cf:{},fbounds:{},brandQuery:'',
 favorites:{},favCount:0,cart:lsGet(LS.cart,[]),savedViews:lsGet(LS.views,[]),
 selected:{},selCount:0,theme:lsGet(LS.theme,'light'),
-drawerId:null,cartStep:'cart',lastOrder:null,coMode:'delivery',coCache:{},orderError:null,_url:null
+drawerId:null,cartStep:'cart',lastOrder:null,coMode:'delivery',coCache:{},orderError:null,pendingOrder:null,orderBusy:false,confirmError:null,_url:null
 };
 if(!WAREHOUSES[state.warehouse])state.warehouse='bal';
 if(state.view!=='grid'&&state.view!=='table')state.view='grid';
@@ -1085,7 +1119,7 @@ var el={};
 'priceFill','priceMin','priceMax','priceMinVal','priceMaxVal','priceReset','resultsLine','sortSelect','viewGridBtn','viewTableBtn',
 'bulkbar','bulkCount','grid','tableWrap','selectAll','tableBody','skeleton','emptyState','dataError','dataErrorText','loadMoreBtn',
 'footerSocs','yearNow','scrim','productDrawer','drawerTitle','productBody','productFoot','cartDrawer','cartHeadCount',
-'cartBody','lightbox','lightboxStage','lightboxImg','saveViewModal','saveViewForm','viewNameInput','toasts','pills'
+'cartBody','lightbox','lightboxStage','lightboxImg','saveViewModal','saveViewForm','viewNameInput','toasts','pills','confirmModal','confirmCard'
 ].forEach(function(id){el[id]=document.getElementById(id);});
 
 /* ================= Движок фильтров по конфигу ================= */
@@ -1626,7 +1660,7 @@ syncPriceUI();
 }
 
 /* ================= Оверлеи ================= */
-function updateScrimAndLock(){var d=el.productDrawer.classList.contains('open')||el.cartDrawer.classList.contains('open')||el.filtersPanel.classList.contains('open');el.scrim.classList.toggle('open',d);document.body.classList.toggle('locked',d||el.lightbox.classList.contains('open')||el.saveViewModal.classList.contains('open'));}
+function updateScrimAndLock(){var d=el.productDrawer.classList.contains('open')||el.cartDrawer.classList.contains('open')||el.filtersPanel.classList.contains('open');el.scrim.classList.toggle('open',d);document.body.classList.toggle('locked',d||el.lightbox.classList.contains('open')||el.saveViewModal.classList.contains('open')||el.confirmModal.classList.contains('open'));}
 function openOverlay(node,focusSel){node._prevFocus=document.activeElement;node.classList.add('open');node.setAttribute('aria-hidden','false');updateScrimAndLock();var t=focusSel?$(focusSel,node):$('button',node);if(t)setTimeout(function(){t.focus();},60);}
 function closeOverlay(node){if(!node.classList.contains('open'))return;node.classList.remove('open');node.setAttribute('aria-hidden','true');updateScrimAndLock();if(node._prevFocus&&document.contains(node._prevFocus)){try{node._prevFocus.focus();}catch(e){}}}
 function closeAllDrawers(){closeOverlay(el.productDrawer);closeOverlay(el.cartDrawer);closeOverlay(el.filtersPanel);closeOverlay(el.saveViewModal);}
@@ -1772,7 +1806,7 @@ s.src=q+'&cb='+cb+'&_='+Date.now();
 document.head.appendChild(s);
 });
 }
-function showOrderError(msg){
+function showOrderError(msg,noScroll){
 var form=$('#checkoutForm');if(!form)return;
 var box=$('#orderError',form);
 if(!box){
@@ -1781,7 +1815,7 @@ var act=form.querySelector('.cart-actions');
 if(act)form.insertBefore(box,act);else form.appendChild(box);
 }
 box.innerHTML='<b>Заявка не отправлена</b><span>'+esc(msg)+'</span><button type="button" class="btn btn-ghost btn-sm" data-action="order-retry">'+icon('refresh')+'Повторить отправку</button>';
-try{box.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}
+if(!noScroll){try{box.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}
 }
 function clearOrderError(){var box=$('#orderError');if(box&&box.parentNode)box.parentNode.removeChild(box);}
 function submitCheckout(form){
@@ -1816,23 +1850,85 @@ items:items.map(function(it){return{sku:String(it.art),qty:it.qty,price:it.price
 mode:pickup?'pickup':'delivery',name:name,lastName:last,middleName:middle,messenger:messenger,
 warehouse:wh,pickupDate:date,pickupSlot:slot,total:total,units:units,createdAt:new Date().toISOString()
 };
-var btn=$('#coSubmit'),orig=btn.innerHTML;
-function busy(b){btn.disabled=b;btn.innerHTML=b?'<span class="spinner"></span><span>Отправляем…</span>':orig;}
+/* Показываем окно подтверждения — запрос уходит только после «Подтвердить и отправить». */
+state.pendingOrder={payload:payload,items:items,units:units,total:total,wh:wh,pickup:pickup,date:date,slot:slot,city:city,messenger:messenger,name:name,last:last,middle:middle,phone:phone};
+state.orderBusy=false;state.confirmError=null;
+clearOrderError();
+renderConfirmModal();
+openOverlay(el.confirmModal,'#confirmSend');
+}
+
+/* ===== Окно подтверждения заявки ===== */
+function confirmInfoHTML(o){
+var pickup=o.pickup;
+var rows='<div class="cs-row"><span>Получение</span><b>'+(pickup?'Самовывоз':'Доставка ТК')+'</b></div>';
+if(pickup){
+rows+='<div class="cs-row"><span>Дата</span><b>'+esc(pickupDateFull(o.date))+'</b></div>';
+rows+='<div class="cs-row"><span>Время</span><b>'+esc(o.slot)+'</b></div>';
+rows+='<div class="cs-row"><span>Адрес выдачи</span><b>'+esc(WAREHOUSES.bal.name)+'</b></div>';
+rows+='<div class="cs-row"><span>Режим</span><b>10:00–17:30, обед 12:00–13:00</b></div>';
+}else{
+rows+='<div class="cs-row"><span>Город получения</span><b>'+esc(o.city)+'</b></div>';
+}
+rows+='<div class="cs-row"><span>Склад отгрузки</span><b>'+esc(WAREHOUSES[o.wh].name)+'</b></div>';
+rows+='<div class="cs-row"><span>'+(pickup?'Уведомление':'Договор')+'</span><b>'+esc(MSG_LABEL[o.messenger]||'Telegram')+'</b></div>';
+return rows;
+}
+function renderConfirmModal(){
+var o=state.pendingOrder;if(!o)return;
+var items=o.items.map(function(it){
+return '<li class="cf-item"><div class="cf-name">'+esc(it.name)+'</div>'
++'<div class="cf-meta"><span>Артикул '+esc(it.art)+'</span><span>'+it.qty+' × '+fmtPrice(it.price)+'</span></div>'
++'<div class="cf-sum">'+fmtPrice(it.price*it.qty)+'</div></li>';
+}).join('');
+var fio=[o.last,o.name,o.middle].filter(Boolean).join(' ');
+el.confirmCard.innerHTML=
+'<div class="confirm-head"><h3>'+icon('check')+'Проверьте заявку</h3><p>Заявка уйдёт только после подтверждения. Если что-то не так — вернитесь к форме, данные сохранятся.</p></div>'
++'<div class="confirm-body">'
++'<ul class="cf-list">'+items+'</ul>'
++'<div class="confirm-total">'
++'<div class="cs-row"><span>Позиций</span><b>'+o.items.length+'</b></div>'
++'<div class="cs-row"><span>Единиц товара</span><b>'+o.units+' шт</b></div>'
++'<div class="cs-row cs-total"><span>Сумма</span><b>'+fmtPrice(o.total)+'</b></div></div>'
++'<div class="confirm-info">'+confirmInfoHTML(o)+'</div>'
++'<div class="confirm-contact"><div class="ci-label">Контакт</div><div><b>'+esc(fio)+'</b></div><div class="ci-phone">'+esc(o.phone)+'</div></div>'
++'<div id="confirmError" class="order-error" hidden></div>'
++'</div>'
++'<div class="confirm-foot">'
++'<button type="button" class="btn btn-ghost confirm-cancel" data-action="confirm-cancel">Вернуться к форме</button>'
++'<button type="button" class="btn btn-amber confirm-primary" id="confirmSend" data-action="confirm-send">'+icon('check')+'<span>Подтвердить и отправить</span></button>'
++'</div>';
+}
+function setConfirmBusy(b){
+var send=$('#confirmSend'),cancel=$('.confirm-cancel',el.confirmCard);
+if(send){send.disabled=b;send.innerHTML=b?'<span class="spinner"></span><span>Отправляем…</span>':icon('check')+'<span>'+(state.confirmError?'Повторить отправку':'Подтвердить и отправить')+'</span>';}
+if(cancel)cancel.disabled=b;
+}
+function showConfirmError(msg){
+var box=$('#confirmError');if(!box)return;
+box.hidden=false;box.innerHTML='<b>Заявка не отправлена</b><span>'+esc(msg)+'</span>';
+}
+function clearConfirmError(){var box=$('#confirmError');if(box){box.hidden=true;box.innerHTML='';}}
+function closeConfirm(){if(state.orderBusy)return;state.pendingOrder=null;closeOverlay(el.confirmModal);}
+function sendPendingOrder(){
+var o=state.pendingOrder;
+if(!o||state.orderBusy)return;
+state.orderBusy=true;state.orderError=null;state.confirmError=null;
+clearConfirmError();setConfirmBusy(true);
 function succeed(number){
-state.orderError=null;
-state.lastOrder={number:number,mode:payload.mode,items:items,units:units,total:total,warehouse:wh,city:city,messenger:messenger,pickupDate:date,pickupSlot:slot,name:name};
+state.orderBusy=false;state.pendingOrder=null;state.orderError=null;
+state.lastOrder={number:number,mode:o.pickup?'pickup':'delivery',items:o.items,units:o.units,total:o.total,warehouse:o.wh,city:o.city,messenger:o.messenger,pickupDate:o.date,pickupSlot:o.slot,name:o.name};
 state.cart=[];persistCart();state.cartStep='success';state.coCache={};state.coMode='delivery';
+closeOverlay(el.confirmModal);
 renderCart();updateBadges();
-toast('Заявка №'+state.lastOrder.number+' принята. '+(pickup?'Уведомление о готовности придёт в ':'Договор отправим в ')+MSG_LABEL[messenger]+'.','success');
+toast('Заявка №'+state.lastOrder.number+' принята. '+(o.pickup?'Уведомление о готовности придёт в ':'Договор отправим в ')+MSG_LABEL[o.messenger]+'.','success');
 }
 function fail(err){
-busy(false);
-state.orderError=String((err&&err.message)||'ошибка отправки');
-if($('#checkoutForm')){
-showOrderError(state.orderError+'. Корзина сохранена — поправьте данные и отправьте снова.');
-}else{
-toast('Заявка не отправлена: '+state.orderError+'.','danger');
-}
+state.orderBusy=false;
+state.confirmError=String((err&&err.message)||'ошибка отправки');
+setConfirmBusy(false);
+showConfirmError(state.confirmError+'. Заявка не отправлена — можно повторить.');
+if($('#checkoutForm'))showOrderError(state.confirmError+'. Корзина сохранена — поправьте данные и отправьте снова.',true);
 }
 function handleResponse(res){
 if(!res||res.ok===false){fail(new Error((res&&res.error)||'мост отклонил заявку'));return;}
@@ -1840,11 +1936,10 @@ var num=res.number!=null?String(res.number).trim():(res.num!=null?String(res.num
 if(!num){fail(new Error('мост не вернул номер заявки'));return;}
 succeed(num);
 }
-busy(true);clearOrderError();state.orderError=null;
 if(hasGAS()){
-google.script.run.withSuccessHandler(handleResponse).withFailureHandler(fail)[API.submitOrder](payload);
+google.script.run.withSuccessHandler(handleResponse).withFailureHandler(fail)[API.submitOrder](o.payload);
 }else{
-submitOrderJSONP(payload).then(handleResponse,fail);
+submitOrderJSONP(o.payload).then(handleResponse,fail);
 }
 }
 
@@ -1978,6 +2073,7 @@ valEl.textContent=next;$('[data-dir="-1"]',box).disabled=next<=1;$('[data-dir="1
 }
 function readQty(btn,id){var src=btn.dataset.qtysrc;if(src==='one')return 1;var root=src==='drawer'?el.productFoot:btn.closest('.card');if(root){var box=$('.stepper[data-id="'+id+'"]',root);if(box)return +$('.step-val',box).textContent||1;}return 1;}
 function onClick(e){
+if(el.confirmModal.classList.contains('open')&&e.target===el.confirmModal){closeConfirm();return;}
 if(e.target===el.saveViewModal){closeOverlay(el.saveViewModal);return;}
 var btn=e.target.closest('[data-action]');if(!btn)return;
 var action=btn.dataset.action,id=btn.dataset.id;
@@ -1988,6 +2084,8 @@ case 'set-warehouse':{var wh=btn.dataset.wh;if(wh===state.warehouse)break;state.
 case 'toggle-theme':state.theme=state.theme==='light'?'dark':'light';document.documentElement.dataset.theme=state.theme;lsSet(LS.theme,state.theme);break;
 case 'toggle-fav-only':if(!state.favOnly&&state.favCount===0){toast('В избранном пока пусто — нажмите на сердечко на карточке.','info');break;}state.favOnly=!state.favOnly;syncControls();applyAndRender();break;
 case 'open-cart':openCart();break;
+case 'confirm-send':sendPendingOrder();break;
+case 'confirm-cancel':closeConfirm();break;
 case 'reload-data':loadData(false);break;
 case 'order-retry':{var of=$('#checkoutForm');if(of)submitCheckout(of);break;}
 case 'clear-search':state.search='';el.searchInput.value='';syncControls();applyAndRender();el.searchInput.focus();break;
@@ -2103,7 +2201,7 @@ if(e.target.id==='saveViewForm'){e.preventDefault();var name=el.viewNameInput.va
 else if(e.target.id==='checkoutForm'){e.preventDefault();submitCheckout(e.target);}
 }
 function onKeydown(e){
-if(e.key==='Escape'){if(el.lightbox.classList.contains('open')){closeLightbox();return;}if(el.saveViewModal.classList.contains('open')){closeOverlay(el.saveViewModal);return;}closeAllDrawers();return;}
+if(e.key==='Escape'){if(el.confirmModal.classList.contains('open')){e.preventDefault();closeConfirm();return;}if(el.lightbox.classList.contains('open')){closeLightbox();return;}if(el.saveViewModal.classList.contains('open')){closeOverlay(el.saveViewModal);return;}closeAllDrawers();return;}
 if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){var tag=(document.activeElement&&document.activeElement.tagName)||'';var typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';if(!typing&&!document.body.classList.contains('locked')){e.preventDefault();el.searchInput.focus();}}
 }
 var dragId=null;
