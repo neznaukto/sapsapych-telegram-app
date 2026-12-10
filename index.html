@@ -1990,6 +1990,7 @@ var fullName=[last,name,middle].filter(Boolean).join(' ').trim();
 /* Поля — по контракту CRM POST /api/orders (full_name, delivery pickup|shipping,
    pickup_datetime, items[].sku). Старые ключи оставлены для совместимости с мостом. */
 var payload={
+messenger:messenger,
 full_name:fullName,last_name:last,first_name:name,middle_name:middle,
 phone:phone,city:pickup?WAREHOUSES[wh].name:city,
 delivery:pickup?'pickup':'shipping',
@@ -1997,7 +1998,7 @@ pickup_datetime:pickup?(date+' '+slot):'',
 transport:'Энергия',
 comment:'Заказ из каталога · склад '+WAREHOUSES[wh].name+' · '+messenger,
 items:items.map(function(it){return{sku:String(it.art),qty:it.qty,price:it.price,id:it.id,art:it.art,name:it.name,tier:it.tier};}),
-mode:pickup?'pickup':'delivery',name:name,lastName:last,middleName:middle,messenger:messenger,
+mode:pickup?'pickup':'delivery',name:name,lastName:last,middleName:middle,
 warehouse:wh,pickupDate:date,pickupSlot:slot,total:total,units:units,createdAt:new Date().toISOString()
 };
 /* Показываем окно подтверждения — запрос уходит только после «Подтвердить и отправить». */
