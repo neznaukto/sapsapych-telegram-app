@@ -527,6 +527,28 @@ select.field-input{cursor:pointer}
 .cc-count.limit{color:var(--coral-600)}
 .msg-pick.flash{animation:msgFlash 1.8s ease}
 @keyframes msgFlash{0%,100%{box-shadow:none}25%,75%{box-shadow:0 0 0 3px var(--tint-amber-bg);border-radius:14px}}
+.code-card{width:min(440px,calc(100vw - 32px));padding:0;overflow:hidden;border:0;border-radius:20px;background:var(--surface);box-shadow:var(--shadow-pop)}
+.code-head{padding:22px 24px 4px;text-align:center}
+.code-ic{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:var(--tint-teal-bg);color:var(--lagoon-600)}
+.code-ic .ic{width:26px;height:26px}
+.code-card h3{margin:0;font-family:var(--font-disp);font-size:18px;line-height:1.25;color:var(--ink)}
+.code-body{padding:12px 24px 4px;font-size:13px;color:var(--ink-2);line-height:1.55;text-align:center}
+.code-body p{margin:0 0 12px}
+.code-body b{color:var(--ink)}
+.code-input{display:block;width:100%;max-width:230px;margin:0 auto;padding:12px 10px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:var(--font-disp);font-size:34px;font-weight:700;letter-spacing:.42em;text-align:center;font-variant-numeric:tabular-nums}
+.code-input:focus{outline:none;border-color:var(--lagoon-500);box-shadow:0 0 0 4px var(--tint-teal-bg)}
+.code-input:disabled{opacity:.6}
+.code-input.invalid{border-color:var(--coral-600);animation:codeShake .3s}
+@keyframes codeShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.code-err{margin:0 auto 10px;max-width:320px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--coral-500) 12%,transparent);color:var(--coral-600);font-size:12px;font-weight:700;line-height:1.4}
+.code-hint{margin:10px auto 0;max-width:320px;font-size:10.5px;color:var(--muted);line-height:1.45}
+.code-actions{padding:14px 24px 22px;display:flex;flex-direction:column;gap:8px}
+.code-actions .btn{width:100%}
+@media (max-width:640px){
+#codeModal{align-items:flex-end}
+.code-card{width:100%;border-radius:18px 18px 0 0}
+.code-actions{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
 .check-card{width:min(460px,calc(100vw - 32px));padding:0;overflow:hidden;border:0;border-radius:20px;background:var(--surface);box-shadow:var(--shadow-pop)}
 .check-head{padding:22px 24px 4px;text-align:center}
 .check-ic{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:var(--tint-amber-bg);color:var(--amber-600)}
@@ -1115,6 +1137,10 @@ color:var(--ink);font-family:var(--font-body)}
 <div class="modal-card check-card" id="checkCard"></div>
 </div>
 
+<div class="modal" id="codeModal" role="dialog" aria-modal="true" aria-labelledby="codeTitle" aria-hidden="true">
+<div class="modal-card code-card" id="codeCard"></div>
+</div>
+
 <script>
 (function(){
 'use strict';
@@ -1296,7 +1322,7 @@ var el={};
 'priceFill','priceMin','priceMax','priceMinVal','priceMaxVal','priceReset','resultsLine','sortSelect','viewGridBtn','viewTableBtn',
 'bulkbar','bulkCount','grid','tableWrap','selectAll','tableBody','skeleton','emptyState','dataError','dataErrorText','loadMoreBtn',
 'footerSocs','yearNow','scrim','productDrawer','drawerTitle','productBody','productFoot','cartDrawer','cartHeadCount',
-'cartBody','lightbox','lightboxStage','lightboxImg','saveViewModal','saveViewForm','viewNameInput','toasts','pills','confirmModal','confirmCard','checkModal','checkCard'
+'cartBody','lightbox','lightboxStage','lightboxImg','saveViewModal','saveViewForm','viewNameInput','toasts','pills','confirmModal','confirmCard','checkModal','checkCard','codeModal','codeCard'
 ].forEach(function(id){el[id]=document.getElementById(id);});
 
 /* ================= Движок фильтров по конфигу ================= */
@@ -1837,7 +1863,7 @@ syncPriceUI();
 }
 
 /* ================= Оверлеи ================= */
-function updateScrimAndLock(){var d=el.productDrawer.classList.contains('open')||el.cartDrawer.classList.contains('open')||el.filtersPanel.classList.contains('open');el.scrim.classList.toggle('open',d);document.body.classList.toggle('locked',d||el.lightbox.classList.contains('open')||el.saveViewModal.classList.contains('open')||el.confirmModal.classList.contains('open')||el.checkModal.classList.contains('open'));}
+function updateScrimAndLock(){var d=el.productDrawer.classList.contains('open')||el.cartDrawer.classList.contains('open')||el.filtersPanel.classList.contains('open');el.scrim.classList.toggle('open',d);document.body.classList.toggle('locked',d||el.lightbox.classList.contains('open')||el.saveViewModal.classList.contains('open')||el.confirmModal.classList.contains('open')||el.checkModal.classList.contains('open')||el.codeModal.classList.contains('open'));}
 function openOverlay(node,focusSel){node._prevFocus=document.activeElement;node.classList.add('open');node.setAttribute('aria-hidden','false');updateScrimAndLock();var t=focusSel?$(focusSel,node):$('button',node);if(t)setTimeout(function(){t.focus();},60);}
 function closeOverlay(node){if(!node.classList.contains('open'))return;node.classList.remove('open');node.setAttribute('aria-hidden','true');updateScrimAndLock();if(node._prevFocus&&document.contains(node._prevFocus)){try{node._prevFocus.focus();}catch(e){}}}
 function closeAllDrawers(){closeOverlay(el.productDrawer);closeOverlay(el.cartDrawer);closeOverlay(el.filtersPanel);closeOverlay(el.saveViewModal);}
@@ -2007,6 +2033,92 @@ box.innerHTML='<b>Заявка не отправлена</b><span>'+esc(msg)+'</
 if(!noScroll){try{box.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}
 }
 function clearOrderError(){var box=$('#orderError');if(box&&box.parentNode)box.parentNode.removeChild(box);}
+/* ===== Код подтверждения из мессенджера ===== */
+function requestCodeJSONP(phone,messenger){
+return new Promise(function(resolve,reject){
+var q=DATA_URL+(DATA_URL.indexOf('?')>-1?'&':'?')+'api=code&d='+encodeURIComponent(JSON.stringify({phone:phone,messenger:messenger}));
+var cb='__sapcode_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
+var s=document.createElement('script'),done=false;
+function cleanup(){clearTimeout(t);if(window[cb]){window[cb]=function(){};setTimeout(function(){try{delete window[cb];}catch(e){window[cb]=undefined;}},60000);}if(s.parentNode)s.parentNode.removeChild(s);}
+var t=setTimeout(function(){if(done)return;done=true;cleanup();reject(new Error('timeout'));},CHECK_TIMEOUT);
+window[cb]=function(data){if(done)return;done=true;cleanup();resolve(data);};
+s.onerror=function(){if(done)return;done=true;cleanup();reject(new Error('network'));};
+s.src=q+'&cb='+cb+'&_='+Date.now();
+document.head.appendChild(s);
+});
+}
+function focusCodeInput(){setTimeout(function(){var i=$('#codeInput');if(i&&!i.disabled){try{i.focus();i.setSelectionRange(i.value.length,i.value.length);}catch(e){}}},80);}
+function renderCodeModal(){
+var cf=state.codeFlow;if(!cf)return;
+var label=MSG_LABEL[cf.channel]||'Telegram';
+var busy=cf.state==='sending';
+var left=Math.max(0,Math.ceil(((cf.resendAt||0)-Date.now())/1000));
+var val=String(cf.value||'');
+el.codeCard.innerHTML='<div class="code-head"><div class="code-ic">'+icon('tg')+'</div><h3 id="codeTitle">Подтвердите заявку</h3></div>'
++'<div class="code-body">'
++'<p>Мы отправили код в <b>'+esc(label)+'</b> на номер '+esc(cf.phone)+'. Введите его ниже.</p>'
++(cf.error?'<div class="code-err" role="alert">'+esc(cf.error)+'</div>':'')
++'<input id="codeInput" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" aria-label="Код из четырёх цифр" value="'+esc(val)+'"'+(busy?' disabled':'')+'>'
++'<div class="code-hint">Код придёт от нашего аккаунта. Если не видите — проверьте запросы от незнакомых.</div>'
++'</div>'
++'<div class="code-actions">'
++'<button type="button" class="btn btn-primary" id="codeSubmit" data-action="code-submit"'+(val.length===4&&!busy?'':' disabled')+'>'+icon('check')+'Подтвердить</button>'
++'<button type="button" class="btn btn-ghost" id="codeResend" data-action="code-resend"'+(left>0||busy?' disabled':'')+'>'+icon('refresh')+(left>0?('Отправить код ещё раз · '+left+' с'):'Отправить код ещё раз')+'</button>'
++'<button type="button" class="btn btn-ghost" data-action="code-change"'+(busy?' disabled':'')+'>Изменить номер</button>'
++'</div>';
+}
+function startCodeTimer(){
+if(state.codeTimer){clearInterval(state.codeTimer);state.codeTimer=null;}
+state.codeTimer=setInterval(function(){
+var cf=state.codeFlow;if(!cf){clearInterval(state.codeTimer);state.codeTimer=null;return;}
+var b=$('#codeResend');if(!b)return;
+var left=Math.max(0,Math.ceil(((cf.resendAt||0)-Date.now())/1000));
+b.disabled=left>0||cf.state==='sending';
+b.innerHTML=icon('refresh')+(left>0?('Отправить код ещё раз · '+left+' с'):'Отправить код ещё раз');
+},1000);
+}
+function closeCodeModal(keep){
+if(state.codeTimer){clearInterval(state.codeTimer);state.codeTimer=null;}
+if(!keep)state.codeFlow=null;
+closeOverlay(el.codeModal);
+}
+function requestCode(isResend){
+var o=state.pendingOrder;if(!o)return;
+var cf=state.codeFlow||(state.codeFlow={});
+cf.phone=o.phone;cf.channel=o.messenger;cf.state='sending';cf.error=null;cf.value='';
+if(!isResend)cf.resendAt=0;
+renderCodeModal();openOverlay(el.codeModal,'#codeInput');focusCodeInput();
+requestCodeJSONP(o.phone,o.messenger).then(function(res){
+if(!res||res.ok===false){
+cf.state='error';cf.error=(res&&res.error)||'Не удалось отправить код. Попробуйте ещё раз.';renderCodeModal();return;
+}
+cf.token=res.token;cf.channel=res.channel||cf.channel;
+cf.expiresAt=Date.now()+(res.expires_in||600)*1000;
+cf.resendAt=Date.now()+60000;
+cf.state='ready';cf.error=null;
+renderCodeModal();focusCodeInput();startCodeTimer();
+}).catch(function(){
+cf.state='error';cf.error='Не удалось отправить код. Проверьте связь и попробуйте ещё раз.';renderCodeModal();
+});
+}
+function returnToCode(msg,expired){
+var o=state.pendingOrder||{};
+state.codeFlow=state.codeFlow||{};
+state.codeFlow.phone=state.codeFlow.phone||o.phone;
+state.codeFlow.channel=state.codeFlow.channel||o.messenger;
+state.codeFlow.error=msg;state.codeFlow.value='';
+if(expired)state.codeFlow.resendAt=0;
+if(el.confirmModal.classList.contains('open'))closeOverlay(el.confirmModal);
+renderCodeModal();openOverlay(el.codeModal,'#codeInput');focusCodeInput();startCodeTimer();
+}
+function submitCode(){
+var cf=state.codeFlow;if(!cf)return;
+var v=String(cf.value||'').replace(/\D/g,'');
+if(v.length!==4){var inp=$('#codeInput');if(inp){inp.classList.add('invalid');setTimeout(function(){inp.classList.remove('invalid');},400);}return;}
+if(state.pendingOrder&&state.pendingOrder.payload){state.pendingOrder.payload.verify_token=cf.token||'';state.pendingOrder.payload.verify_code=v;}
+closeCodeModal(true);
+openConfirmStep();
+}
 /* ===== Проверка номера в выбранном мессенджере ===== */
 /* Таймаут задаётся только на клиенте: в Apps Script UrlFetchApp не умеет таймаут. */
 var CHECK_TIMEOUT=20000;
@@ -2092,14 +2204,14 @@ function chkDone(){chkBtn.disabled=false;chkBtn.innerHTML=chkOrig;try{chkBtn.foc
 chkBtn.disabled=true;chkBtn.innerHTML='<span class="spinner"></span><span>Проверяем номер…</span>';
 checkPhoneJSONP(phone,messenger).then(function(res){
 chkDone();
-if(res&&res.found===true){openConfirmStep();return;}
+if(res&&res.found===true){requestCode(false);return;}
 if(res&&res.found===false){showCheckModal(res);return;}
-toast('Не удалось проверить номер, но заявку можно отправить — менеджер свяжется.','warn');
-openConfirmStep();
+toast('Не удалось проверить номер — отправим код в выбранный мессенджер.','warn');
+requestCode(false);
 }).catch(function(){
 chkDone();
-toast('Не удалось проверить номер, но заявку можно отправить — менеджер свяжется.','warn');
-openConfirmStep();
+toast('Не удалось проверить номер — отправим код в выбранный мессенджер.','warn');
+requestCode(false);
 });
 }
 
@@ -2227,6 +2339,9 @@ renderConfirmModal();var rb=$('#confirmSend');if(rb)rb.focus();
 if($('#checkoutForm'))showOrderError(state.confirmError+'. Корзина сохранена — поправьте данные и отправьте снова.',true);
 }
 function handleResponse(res){
+if(res&&res.code==='code_invalid'){returnToCode('Код не совпал, попробуйте ещё раз',false);return;}
+if(res&&res.code==='code_expired'){returnToCode('Код устарел, запросите новый',true);return;}
+if(res&&res.code==='code_required'){returnToCode('Введите код из сообщения',false);return;}
 if(!res||res.ok===false){fail(new Error((res&&res.error)||'мост отклонил заявку'));return;}
 var num=res.number!=null?String(res.number).trim():(res.num!=null?String(res.num).trim():'');
 if(!num){fail(new Error('мост не вернул номер заявки'));return;}
@@ -2370,6 +2485,7 @@ valEl.textContent=next;$('[data-dir="-1"]',box).disabled=next<=1;$('[data-dir="1
 function readQty(btn,id){var src=btn.dataset.qtysrc;if(src==='one')return 1;var root=src==='drawer'?el.productFoot:btn.closest('.card');if(root){var box=$('.stepper[data-id="'+id+'"]',root);if(box)return +$('.step-val',box).textContent||1;}return 1;}
 function onClick(e){
 if(el.confirmModal.classList.contains('open')&&e.target===el.confirmModal){closeConfirm();return;}
+if(el.codeModal.classList.contains('open')&&e.target===el.codeModal){closeCodeModal(false);return;}
 if(el.checkModal.classList.contains('open')&&e.target===el.checkModal){closeOverlay(el.checkModal);return;}
 if(e.target===el.saveViewModal){closeOverlay(el.saveViewModal);return;}
 var btn=e.target.closest('[data-action]');if(!btn)return;
@@ -2385,6 +2501,9 @@ case 'confirm-send':sendPendingOrder();break;
 case 'confirm-expand':state.confirmExpanded=true;renderConfirmModal();break;
 case 'confirm-collapse':state.confirmExpanded=false;renderConfirmModal();break;
 case 'confirm-cancel':closeConfirm();break;
+case 'code-submit':submitCode();break;
+case 'code-resend':if(state.codeFlow&&Date.now()>=(state.codeFlow.resendAt||0))requestCode(true);break;
+case 'code-change':closeCodeModal(false);setTimeout(function(){var i=$('#coPhone');if(i){i.focus();try{i.select();}catch(e){}}},140);break;
 case 'check-phone':closeOverlay(el.checkModal);setTimeout(function(){var i=$('#coPhone');if(i){i.focus();try{i.select();}catch(e){}}},140);break;
 case 'check-messenger':closeOverlay(el.checkModal);setTimeout(function(){var box=$('.msg-pick',el.cartBody);if(!box)return;box.classList.add('flash');var inp=box.querySelector('input');if(inp){try{inp.focus();}catch(e){}}setTimeout(function(){box.classList.remove('flash');},2400);},140);break;
 case 'reload-data':loadData(false);break;
@@ -2492,6 +2611,7 @@ updateBulk();syncSelectAll(getFiltered());
 }
 function onInput(e){
 var t=e.target;
+if(t.id==='codeInput'){var cv=t.value.replace(/\D/g,'').slice(0,4);t.value=cv;if(state.codeFlow)state.codeFlow.value=cv;var cb=document.getElementById('codeSubmit');if(cb)cb.disabled=cv.length!==4||(state.codeFlow&&state.codeFlow.state==='sending');if(cv.length===4)setTimeout(function(){submitCode();},60);return;}
 if(t.id==='coComment'){var cnt=$('#coCommentCount');if(cnt){cnt.textContent=t.value.length+' / 500';cnt.classList.toggle('limit',t.value.length>=480);}return;}
 if(t.id==='searchInput'){el.searchClear.hidden=!t.value;searchDebounced(t.value);return;}
 if(t.dataset&&t.dataset.brandsearch!=null){state.brandQuery=t.value;refreshFacets();return;}
@@ -2503,7 +2623,7 @@ if(e.target.id==='saveViewForm'){e.preventDefault();var name=el.viewNameInput.va
 else if(e.target.id==='checkoutForm'){e.preventDefault();submitCheckout(e.target);}
 }
 function onKeydown(e){
-if(e.key==='Escape'){if(el.checkModal.classList.contains('open')){closeOverlay(el.checkModal);return;}if(el.confirmModal.classList.contains('open')){e.preventDefault();closeConfirm();return;}if(el.lightbox.classList.contains('open')){closeLightbox();return;}if(el.saveViewModal.classList.contains('open')){closeOverlay(el.saveViewModal);return;}closeAllDrawers();return;}
+if(e.key==='Escape'){if(el.codeModal.classList.contains('open')){closeCodeModal(false);return;}if(el.checkModal.classList.contains('open')){closeOverlay(el.checkModal);return;}if(el.confirmModal.classList.contains('open')){e.preventDefault();closeConfirm();return;}if(el.lightbox.classList.contains('open')){closeLightbox();return;}if(el.saveViewModal.classList.contains('open')){closeOverlay(el.saveViewModal);return;}closeAllDrawers();return;}
 if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){var tag=(document.activeElement&&document.activeElement.tagName)||'';var typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';if(!typing&&!document.body.classList.contains('locked')){e.preventDefault();el.searchInput.focus();}}
 }
 var dragId=null;
