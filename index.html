@@ -518,6 +518,32 @@ select.field-input{cursor:pointer}
 .field.invalid .field-err{display:block}
 .field.invalid .date-grid .date-chip{border-color:color-mix(in srgb,var(--coral-600) 45%,var(--line))}
 .field-hint{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.45}
+.co-note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+.co-note .ic{width:14px;height:14px;color:var(--lagoon-500);flex:none;margin-top:1px}
+.co-textarea{width:100%;min-height:84px;max-height:170px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px;line-height:1.45;resize:vertical}
+.co-textarea:focus{outline:none;border-color:var(--lagoon-500);box-shadow:0 0 0 3px var(--tint-teal-bg)}
+.co-field-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cc-count{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-count.limit{color:var(--coral-600)}
+.msg-pick.flash{animation:msgFlash 1.8s ease}
+@keyframes msgFlash{0%,100%{box-shadow:none}25%,75%{box-shadow:0 0 0 3px var(--tint-amber-bg);border-radius:14px}}
+.check-card{width:min(460px,calc(100vw - 32px));padding:0;overflow:hidden;border:0;border-radius:20px;background:var(--surface);box-shadow:var(--shadow-pop)}
+.check-head{padding:22px 24px 4px;text-align:center}
+.check-ic{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:var(--tint-amber-bg);color:var(--amber-600)}
+.check-ic .ic{width:26px;height:26px}
+.check-card h3{margin:0;font-family:var(--font-disp);font-size:18px;line-height:1.25;color:var(--ink)}
+.check-body{padding:12px 24px 4px;font-size:13px;color:var(--ink-2);line-height:1.55}
+.check-body p{margin:0 0 9px}
+.check-body ul{margin:0 0 10px;padding-left:18px}
+.check-body li{margin:0 0 4px}
+.check-body b{color:var(--ink)}
+.check-actions{padding:14px 24px 22px;display:flex;flex-direction:column;gap:8px}
+.check-actions .btn{width:100%}
+@media (max-width:640px){
+#checkModal{align-items:flex-end}
+.check-card{width:100%;max-height:92dvh;border-radius:18px 18px 0 0;overflow:auto}
+.check-actions{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
 .co-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .co-mode-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:13px;font-weight:800;color:var(--ink-2);transition:border-color .2s,background .2s,color .2s,transform .15s,box-shadow .2s;text-align:center}
 .co-mode-btn .ic{width:20px;height:20px;color:var(--lagoon-500)}
@@ -1085,6 +1111,10 @@ color:var(--ink);font-family:var(--font-body)}
 <div class="modal-card confirm-card" id="confirmCard"></div>
 </div>
 
+<div class="modal" id="checkModal" role="dialog" aria-modal="true" aria-labelledby="checkTitle" aria-hidden="true">
+<div class="modal-card check-card" id="checkCard"></div>
+</div>
+
 <script>
 (function(){
 'use strict';
@@ -1266,7 +1296,7 @@ var el={};
 'priceFill','priceMin','priceMax','priceMinVal','priceMaxVal','priceReset','resultsLine','sortSelect','viewGridBtn','viewTableBtn',
 'bulkbar','bulkCount','grid','tableWrap','selectAll','tableBody','skeleton','emptyState','dataError','dataErrorText','loadMoreBtn',
 'footerSocs','yearNow','scrim','productDrawer','drawerTitle','productBody','productFoot','cartDrawer','cartHeadCount',
-'cartBody','lightbox','lightboxStage','lightboxImg','saveViewModal','saveViewForm','viewNameInput','toasts','pills','confirmModal','confirmCard'
+'cartBody','lightbox','lightboxStage','lightboxImg','saveViewModal','saveViewForm','viewNameInput','toasts','pills','confirmModal','confirmCard','checkModal','checkCard'
 ].forEach(function(id){el[id]=document.getElementById(id);});
 
 /* ================= Движок фильтров по конфигу ================= */
@@ -1807,7 +1837,7 @@ syncPriceUI();
 }
 
 /* ================= Оверлеи ================= */
-function updateScrimAndLock(){var d=el.productDrawer.classList.contains('open')||el.cartDrawer.classList.contains('open')||el.filtersPanel.classList.contains('open');el.scrim.classList.toggle('open',d);document.body.classList.toggle('locked',d||el.lightbox.classList.contains('open')||el.saveViewModal.classList.contains('open')||el.confirmModal.classList.contains('open'));}
+function updateScrimAndLock(){var d=el.productDrawer.classList.contains('open')||el.cartDrawer.classList.contains('open')||el.filtersPanel.classList.contains('open');el.scrim.classList.toggle('open',d);document.body.classList.toggle('locked',d||el.lightbox.classList.contains('open')||el.saveViewModal.classList.contains('open')||el.confirmModal.classList.contains('open')||el.checkModal.classList.contains('open'));}
 function openOverlay(node,focusSel){node._prevFocus=document.activeElement;node.classList.add('open');node.setAttribute('aria-hidden','false');updateScrimAndLock();var t=focusSel?$(focusSel,node):$('button',node);if(t)setTimeout(function(){t.focus();},60);}
 function closeOverlay(node){if(!node.classList.contains('open'))return;node.classList.remove('open');node.setAttribute('aria-hidden','true');updateScrimAndLock();if(node._prevFocus&&document.contains(node._prevFocus)){try{node._prevFocus.focus();}catch(e){}}}
 function closeAllDrawers(){closeOverlay(el.productDrawer);closeOverlay(el.cartDrawer);closeOverlay(el.filtersPanel);closeOverlay(el.saveViewModal);}
@@ -1878,14 +1908,20 @@ function readCoForm(){
 var f=$('#checkoutForm');if(!f)return state.coCache||{};
 function val(id){var n=$('#'+id);return n?n.value:'';}
 var msg=f.querySelector('input[name="coMsg"]:checked');
-return{name:val('coName'),last:val('coLast'),middle:val('coMiddle'),phone:val('coPhone'),city:val('coCity'),msg:msg?msg.value:'tg',date:val('coDate'),slot:val('coSlot')};
+return{name:val('coName'),last:val('coLast'),middle:val('coMiddle'),phone:val('coPhone'),city:val('coCity'),msg:msg?msg.value:'tg',date:val('coDate'),slot:val('coSlot'),comment:val('coComment')};
 }
 function nameFieldsHTML(c,pickup){
 var fName='<div class="field" data-field="name"><label class="field-label" for="coName">Имя</label><input class="field-input" id="coName" type="text" placeholder="Иван" autocomplete="given-name" value="'+esc(c.name||'')+'"><span class="field-err">Укажите имя (минимум 2 символа).</span></div>';
 var fLast='<div class="field" data-field="last"><label class="field-label" for="coLast">Фамилия</label><input class="field-input" id="coLast" type="text" placeholder="Иванов" autocomplete="family-name" value="'+esc(c.last||'')+'"><span class="field-err">Укажите фамилию (минимум 2 символа).</span></div>';
 return '<div class="co-row">'+(pickup?fLast+fName:fName+fLast)+'</div><div class="field"><label class="field-label" for="coMiddle">Отчество</label><input class="field-input" id="coMiddle" type="text" placeholder="Иванович (если есть)" autocomplete="additional-name" value="'+esc(c.middle||'')+'"></div>';
 }
-function phoneFieldHTML(c){return '<div class="field" data-field="phone"><label class="field-label" for="coPhone">Номер телефона</label><input class="field-input" id="coPhone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" value="'+esc(c.phone||'')+'"><span class="field-err">Укажите телефон: не менее 10 цифр.</span></div>';}
+function phoneFieldHTML(c){return '<div class="field" data-field="phone"><label class="field-label" for="coPhone">Номер телефона</label><input class="field-input" id="coPhone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" value="'+esc(c.phone||'')+'"><span class="field-err">Укажите телефон: не менее 10 цифр.</span><div class="field-hint">На этот номер придут уведомления о заявке и договоре, и по нему свяжется менеджер.</div></div>';}
+function commentFieldHTML(c){
+var v=String(c.comment||'');
+return '<div class="field" data-field="comment"><div class="co-field-head"><label class="field-label" for="coComment">Комментарий<span style="text-transform:none;font-weight:600;letter-spacing:0"> · необязательно</span></label><span class="cc-count" id="coCommentCount">'+v.length+' / 500</span></div>'
++'<textarea class="co-textarea" id="coComment" name="coComment" maxlength="500" rows="3" placeholder="Например: звоните после 18:00, нужен самовывоз в субботу">'+esc(v)+'</textarea>'
++'<div class="field-hint">Всё, что важно знать: удобное время звонка, особенности адреса, пожелания к заказу.</div></div>';
+}
 function dateFieldHTML(c){
 var chips=pickupDates().map(function(d){var iso=isoDate(d),l=pickupDateLabel(d);return '<button type="button" class="date-chip'+(c.date===iso?' active':'')+'" data-action="pick-date" data-date="'+iso+'"><span>'+esc(l.wd)+'</span><b>'+esc(l.dm)+'</b></button>';}).join('');
 return '<div class="field" data-field="date"><span class="field-label">Дата самовывоза</span><input type="hidden" id="coDate" value="'+esc(c.date||'')+'"><div class="date-grid">'+chips+'</div><span class="field-err">Выберите дату самовывоза.</span><div class="field-hint">Ближайшие '+PICKUP_DAYS+' рабочих дней · суббота и воскресенье — выходные.</div></div>';
@@ -1904,13 +1940,16 @@ var cw=cartWh()||state.warehouse;var pickupAllowed=cw==='bal';
 if(!pickupAllowed&&state.coMode==='pickup')state.coMode='delivery';
 var pickup=state.coMode==='pickup',c=state.coCache||{};
 var html='<form id="checkoutForm" class="co-form" novalidate><h4 style="margin:4px 0 12px">Оформление заявки</h4>'
++'<div class="co-note">'+icon('pin')+'<span>Все поля нужны, чтобы оформить договор и доставку. Мы не передаём данные третьим лицам.</span></div>'
 +'<div class="co-mode" role="tablist" aria-label="Способ получения">'
 +'<button type="button" class="co-mode-btn'+(!pickup?' active':'')+'" data-action="co-mode" data-mode="delivery" role="tab" aria-selected="'+!pickup+'">'+icon('truck')+'Доставка<span>Транспортной компанией</span></button>'
 +'<button type="button" class="co-mode-btn'+(pickup?' active':'')+(!pickupAllowed?' disabled':'')+'" data-action="co-mode" data-mode="pickup" role="tab" aria-selected="'+pickup+'"'+(!pickupAllowed?' title="Самовывоз доступен только со склада Балашиха"':'')+'>'+icon('box')+'Самовывоз<span>Склад Балашиха</span></button></div>';
 if(!pickupAllowed)html+='<p class="field-hint" style="margin:-6px 0 12px">Самовывоз доступен только со склада Балашиха — во Владивостоке только доставка.</p>';
 html+=nameFieldsHTML(c,pickup);
+html+='<p class="field-hint" style="margin:-6px 0 12px">Как в паспорте: на это имя оформим договор и доставку. Это ФИО получателя товара.</p>';
 if(pickup){html+=phoneFieldHTML(c)+dateFieldHTML(c)+slotFieldHTML(c);}
-else{html+='<div class="co-row">'+phoneFieldHTML(c)+'<div class="field" data-field="city"><label class="field-label" for="coCity">Город</label><input class="field-input" id="coCity" type="text" placeholder="Где будут забирать заказ" autocomplete="address-level2" value="'+esc(c.city||'')+'"><span class="field-err">Укажите город получения заказа.</span></div></div>';}
+else{html+='<div class="co-row">'+phoneFieldHTML(c)+'<div class="field" data-field="city"><label class="field-label" for="coCity">Город</label><input class="field-input" id="coCity" type="text" placeholder="Где будут забирать заказ" autocomplete="address-level2" value="'+esc(c.city||'')+'"><span class="field-err">Укажите город получения заказа.</span><div class="field-hint">Город, куда доставим заказ.</div></div></div>';}
+html+=commentFieldHTML(c);
 html+=messengerFieldHTML(c,pickup);
 html+='<div class="field"><span class="field-label">'+(pickup?'Склад выдачи':'Склад отгрузки')+'</span><div class="co-wh">'+icon('pin')+'<b>'+esc(WAREHOUSES[pickup?'bal':cw].name)+'</b><span>'+(pickup?'самовывоз со склада':'выбран автоматически<br>по товарам в корзине')+'</span></div></div>';
 html+=pickup?'<p class="cart-note">'+icon('clock')+'Склад Балашиха работает 10:00–17:30, обед 12:00–13:00. Уведомление о готовности придёт в выбранный мессенджер.</p>':MEMO_HTML;
@@ -1968,12 +2007,54 @@ box.innerHTML='<b>Заявка не отправлена</b><span>'+esc(msg)+'</
 if(!noScroll){try{box.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}
 }
 function clearOrderError(){var box=$('#orderError');if(box&&box.parentNode)box.parentNode.removeChild(box);}
+/* ===== Проверка номера в выбранном мессенджере ===== */
+/* Таймаут задаётся только на клиенте: в Apps Script UrlFetchApp не умеет таймаут. */
+var CHECK_TIMEOUT=20000;
+function checkPhoneJSONP(phone,messenger){
+return new Promise(function(resolve,reject){
+var q=DATA_URL+(DATA_URL.indexOf('?')>-1?'&':'?')+'api=check&d='+encodeURIComponent(JSON.stringify({phone:phone,messenger:messenger}));
+var cb='__sapchk_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
+var s=document.createElement('script'),done=false;
+function cleanup(){clearTimeout(t);if(window[cb]){window[cb]=function(){};setTimeout(function(){try{delete window[cb];}catch(e){window[cb]=undefined;}},60000);}if(s.parentNode)s.parentNode.removeChild(s);}
+var t=setTimeout(function(){if(done)return;done=true;cleanup();reject(new Error('timeout'));},CHECK_TIMEOUT);
+window[cb]=function(data){if(done)return;done=true;cleanup();resolve(data);};
+s.onerror=function(){if(done)return;done=true;cleanup();reject(new Error('network'));};
+s.src=q+'&cb='+cb+'&_='+Date.now();
+document.head.appendChild(s);
+});
+}
+function openConfirmStep(){
+state.confirmState='draft';state.confirmExpanded=false;
+renderConfirmModal();
+openOverlay(el.confirmModal,'#confirmSend');
+}
+function showCheckModal(res){
+var ch=(res&&res.channel)||((state.pendingOrder&&state.pendingOrder.messenger)||'tg');
+var label=MSG_LABEL[ch]||'Telegram';
+var unavailable=!!(res&&res.code==='unavailable');
+var phone=state.pendingOrder?state.pendingOrder.phone:'';
+var title=unavailable?('Проверка в '+label+' недоступна'):('Не нашли вас в '+label);
+var body=unavailable
+?'<p>'+esc(label)+' сейчас недоступен для проверки. Выберите другой мессенджер или попробуйте через минуту.</p>'
+:'<p>По номеру <b>'+esc(phone)+'</b> в '+esc(label)+' нет зарегистрированного пользователя.</p>'
++'<p>Так бывает в двух случаях:</p>'
++'<ul><li>номер не привязан к '+esc(label)+';</li><li>в настройках приватности закрыт поиск по номеру — тогда вас не найти, но написать вы можете сами.</li></ul>';
+el.checkCard.innerHTML='<div class="check-head"><div class="check-ic">'+icon(unavailable?'clock':'alert')+'</div><h3 id="checkTitle">'+esc(title)+'</h3></div>'
++'<div class="check-body">'+body+'</div>'
++'<div class="check-actions">'
++'<button type="button" class="btn btn-primary" data-action="check-phone">Указать другой номер</button>'
++'<button type="button" class="btn btn-ghost" data-action="check-messenger">Выбрать другой мессенджер</button>'
++'<a class="btn btn-ghost" href="'+CONTACTS.tg.url+'" target="_blank" rel="noopener">Написать нам в Telegram</a>'
++'</div>';
+openOverlay(el.checkModal,'[data-action="check-phone"]');
+}
 function submitCheckout(form){
 var pickup=state.coMode==='pickup';
 if(state.dataError){toast('Каталог не загружен — оформление недоступно. Нажмите «Повторить загрузку».','danger');return;}
 if(!state.cart.length){toast('Корзина пуста.','warn');return;}
 var name=$('#coName').value.trim(),last=$('#coLast').value.trim(),middle=$('#coMiddle').value.trim();
 var phone=$('#coPhone').value.trim(),city=pickup?'':$('#coCity').value.trim();
+var commentEl=$('#coComment');var comment=commentEl?commentEl.value.trim().slice(0,500):'';
 var date=pickup?($('#coDate')?$('#coDate').value:''):'',slot=pickup?($('#coSlot')?$('#coSlot').value:''):'';
 var msgEl=form.querySelector('input[name="coMsg"]:checked');var messenger=msgEl?msgEl.value:'tg';
 var wh=pickup?'bal':(cartWh()||state.warehouse);
@@ -1996,7 +2077,8 @@ phone:phone,city:pickup?WAREHOUSES[wh].name:city,
 delivery:pickup?'pickup':'shipping',
 pickup_datetime:pickup?(date+' '+slot):'',
 transport:'Энергия',
-comment:'Заказ из каталога · склад '+WAREHOUSES[wh].name+' · '+messenger,
+source_note:'Заказ из каталога · склад '+WAREHOUSES[wh].name+' · '+messenger,
+comment:comment,
 items:items.map(function(it){return{sku:String(it.art),qty:it.qty,price:it.price,id:it.id,art:it.art,name:it.name,tier:it.tier};}),
 mode:pickup?'pickup':'delivery',name:name,lastName:last,middleName:middle,
 warehouse:wh,pickupDate:date,pickupSlot:slot,total:total,units:units,createdAt:new Date().toISOString()
@@ -2005,8 +2087,20 @@ warehouse:wh,pickupDate:date,pickupSlot:slot,total:total,units:units,createdAt:n
 state.pendingOrder={payload:payload,items:items,units:units,total:total,wh:wh,pickup:pickup,date:date,slot:slot,city:city,messenger:messenger,name:name,last:last,middle:middle,phone:phone};
 state.orderBusy=false;state.confirmError=null;state.confirmState='draft';state.confirmExpanded=false;
 clearOrderError();
-renderConfirmModal();
-openOverlay(el.confirmModal,'#confirmSend');
+var chkBtn=$('#coSubmit'),chkOrig=chkBtn.innerHTML;
+function chkDone(){chkBtn.disabled=false;chkBtn.innerHTML=chkOrig;try{chkBtn.focus();}catch(e){}}
+chkBtn.disabled=true;chkBtn.innerHTML='<span class="spinner"></span><span>Проверяем номер…</span>';
+checkPhoneJSONP(phone,messenger).then(function(res){
+chkDone();
+if(res&&res.found===true){openConfirmStep();return;}
+if(res&&res.found===false){showCheckModal(res);return;}
+toast('Не удалось проверить номер, но заявку можно отправить — менеджер свяжется.','warn');
+openConfirmStep();
+}).catch(function(){
+chkDone();
+toast('Не удалось проверить номер, но заявку можно отправить — менеджер свяжется.','warn');
+openConfirmStep();
+});
 }
 
 /* ===== Окно подтверждения заявки (дизайн из шаблона) ===== */
@@ -2276,6 +2370,7 @@ valEl.textContent=next;$('[data-dir="-1"]',box).disabled=next<=1;$('[data-dir="1
 function readQty(btn,id){var src=btn.dataset.qtysrc;if(src==='one')return 1;var root=src==='drawer'?el.productFoot:btn.closest('.card');if(root){var box=$('.stepper[data-id="'+id+'"]',root);if(box)return +$('.step-val',box).textContent||1;}return 1;}
 function onClick(e){
 if(el.confirmModal.classList.contains('open')&&e.target===el.confirmModal){closeConfirm();return;}
+if(el.checkModal.classList.contains('open')&&e.target===el.checkModal){closeOverlay(el.checkModal);return;}
 if(e.target===el.saveViewModal){closeOverlay(el.saveViewModal);return;}
 var btn=e.target.closest('[data-action]');if(!btn)return;
 var action=btn.dataset.action,id=btn.dataset.id;
@@ -2290,6 +2385,8 @@ case 'confirm-send':sendPendingOrder();break;
 case 'confirm-expand':state.confirmExpanded=true;renderConfirmModal();break;
 case 'confirm-collapse':state.confirmExpanded=false;renderConfirmModal();break;
 case 'confirm-cancel':closeConfirm();break;
+case 'check-phone':closeOverlay(el.checkModal);setTimeout(function(){var i=$('#coPhone');if(i){i.focus();try{i.select();}catch(e){}}},140);break;
+case 'check-messenger':closeOverlay(el.checkModal);setTimeout(function(){var box=$('.msg-pick',el.cartBody);if(!box)return;box.classList.add('flash');var inp=box.querySelector('input');if(inp){try{inp.focus();}catch(e){}}setTimeout(function(){box.classList.remove('flash');},2400);},140);break;
 case 'reload-data':loadData(false);break;
 case 'order-retry':{var of=$('#checkoutForm');if(of)submitCheckout(of);break;}
 case 'clear-search':state.search='';el.searchInput.value='';syncControls();applyAndRender();el.searchInput.focus();break;
@@ -2395,6 +2492,7 @@ updateBulk();syncSelectAll(getFiltered());
 }
 function onInput(e){
 var t=e.target;
+if(t.id==='coComment'){var cnt=$('#coCommentCount');if(cnt){cnt.textContent=t.value.length+' / 500';cnt.classList.toggle('limit',t.value.length>=480);}return;}
 if(t.id==='searchInput'){el.searchClear.hidden=!t.value;searchDebounced(t.value);return;}
 if(t.dataset&&t.dataset.brandsearch!=null){state.brandQuery=t.value;refreshFacets();return;}
 if(t.classList&&t.classList.contains('range-in')){handleRangeInput(t);return;}
@@ -2405,7 +2503,7 @@ if(e.target.id==='saveViewForm'){e.preventDefault();var name=el.viewNameInput.va
 else if(e.target.id==='checkoutForm'){e.preventDefault();submitCheckout(e.target);}
 }
 function onKeydown(e){
-if(e.key==='Escape'){if(el.confirmModal.classList.contains('open')){e.preventDefault();closeConfirm();return;}if(el.lightbox.classList.contains('open')){closeLightbox();return;}if(el.saveViewModal.classList.contains('open')){closeOverlay(el.saveViewModal);return;}closeAllDrawers();return;}
+if(e.key==='Escape'){if(el.checkModal.classList.contains('open')){closeOverlay(el.checkModal);return;}if(el.confirmModal.classList.contains('open')){e.preventDefault();closeConfirm();return;}if(el.lightbox.classList.contains('open')){closeLightbox();return;}if(el.saveViewModal.classList.contains('open')){closeOverlay(el.saveViewModal);return;}closeAllDrawers();return;}
 if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){var tag=(document.activeElement&&document.activeElement.tagName)||'';var typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';if(!typing&&!document.body.classList.contains('locked')){e.preventDefault();el.searchInput.focus();}}
 }
 var dragId=null;
