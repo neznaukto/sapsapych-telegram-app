@@ -2016,7 +2016,7 @@ html+=commentFieldHTML(c);
 html+=messengerFieldHTML(c,pickup);
 html+='<div class="field"><span class="field-label">'+(pickup?'Склад выдачи':'Склад отгрузки')+'</span><div class="co-wh">'+icon('pin')+'<b>'+esc(WAREHOUSES[pickup?'bal':cw].name)+'</b><span>'+(pickup?'самовывоз со склада':'выбран автоматически<br>по товарам в корзине')+'</span></div></div>';
 html+=pickup?'<p class="cart-note">'+icon('clock')+'Склад Балашиха работает 10:00–17:30, обед 12:00–13:00. Уведомление о готовности придёт в выбранный мессенджер.</p>':MEMO_HTML;
-html+='<div class="cart-actions"><button type="submit" class="btn btn-amber btn-block" id="coSubmit">'+icon('check')+'<span>Отправить заявку · '+fmtPrice(cartTotal())+'</span></button><button type="button" class="btn btn-ghost btn-block" data-action="checkout-back">Назад к списку</button></div><p class="co-privacy">Мы используем технические данные вашего устройства, чтобы защитить форму от спама.</p></form>';
+html+='<div class="cart-actions"><button type="submit" class="btn btn-amber btn-block" id="coSubmit">'+icon('check')+'<span>Отправить заявку · '+fmtPrice(cartTotal())+'</span></button><p class="co-privacy">Мы используем технические данные вашего устройства, чтобы защитить форму от спама.</p><button type="button" class="btn btn-ghost btn-block" data-action="checkout-back">Назад к списку</button></div></form>';
 return html;
 }
 function successHTML(o){
