@@ -1181,6 +1181,21 @@ var CONTACTS={tg:{url:'https://t.me/supsupich',label:'Telegram',icon:'tg'},wa:{u
 var CONTACT_ORDER=['tg','wa','max','vk'];
 /* Подвал: только группы, каналы и магазины — без личных мессенджеров */
 var FOOTER_SOCS=['tg','vk'];
+/* Ссылки «Связаться»: VK и WhatsApp — сразу в диалог с текстом */
+var VK_GROUP_ID='-43756692';
+var WA_PHONE=PHONE_TEL.replace(/\D/g,'');
+function contactText(product){
+return product
+?('Здравствуйте! Интересует '+product.name+', артикул '+product.art+'. Подскажите по наличию и доставке.')
+:'Здравствуйте! Пишу по каталогу САПСАПЫЧ.';
+}
+function contactUrl(channel,product){
+var text=encodeURIComponent(contactText(product));
+if(channel==='vk')return 'https://vk.com/im?sel='+VK_GROUP_ID+'&msg='+text;
+/* резерв, если VK не подставит текст: 'https://vk.me/supsupich' */
+if(channel==='wa')return 'https://wa.me/'+WA_PHONE+'?text='+text;
+return CONTACTS[channel].url;
+}
 var AVITO={url:'https://www.avito.ru/brands/sup',label:'Авито',icon:'avito'};
 var MSG_LABEL={tg:'Telegram',wa:'WhatsApp',max:'MAX'};
 var MEMO_HTML='<div class="co-memo"><h4>Памятка по оплате и доставке</h4><p>🚚 Отправка будет с оптового склада, по цене из прайс-листа, который мы прислали выше в сообщениях 📄.</p><p>📝 Мы составляем договор поставки.</p><p>💳 После вы оплачиваете 10% от стоимости заказа.</p><p>📦 Мы отправляем сапборд транспортной компанией.</p><p>🛣️ Отправляем вам транспортную накладную, чтобы вы могли убедиться, что товар в пути, и в день когда получили от нас транспортную накладную вы оплачиваете оставшиеся ✅90%.</p><p>📦 По прибытии товара, вы оплачиваете доставку в самой транспортной компании 🚛.</p></div>';
@@ -1825,7 +1840,7 @@ return s;
 function stockInfo(p){var n=p.qty;if(n===0)return{cls:'zero',text:'Под заказ'};return{cls:n<=3?'low':'ok',text:'В наличии · '+n+' шт.'};}
 function stepperHTML(id,scope,max,val){var m=Math.max(1,max),v=clamp(val||1,1,m);return '<span class="stepper" data-scope="'+scope+'" data-id="'+esc(id)+'" data-max="'+m+'"><button class="step-btn" data-action="step" data-dir="-1" aria-label="Уменьшить количество"'+(v<=1?' disabled':'')+'>'+icon('minus')+'</button><span class="step-val">'+v+'</span><button class="step-btn" data-action="step" data-dir="1" aria-label="Увеличить количество"'+(v>=m?' disabled':'')+'>'+icon('plus')+'</button></span>';}
 function heartHTML(p,extra){var a=!!state.favorites[p.id];return '<button class="heart'+(extra?' '+extra:'')+(a?' active':'')+'" data-action="fav" data-id="'+esc(p.id)+'" aria-label="В избранное" aria-pressed="'+a+'">'+icon(a?'heart-fill':'heart')+'</button>';}
-function contactStripHTML(){return '<div class="contact-strip"><span class="contact-label">Связаться</span>'+CONTACT_ORDER.map(function(k){var c=CONTACTS[k];return '<a class="contact-ic c-'+k+'" href="'+c.url+'" target="_blank" rel="noopener" aria-label="Написать в '+c.label+'" title="'+c.label+'">'+icon(c.icon)+'</a>';}).join('')+'</div>';}
+function contactStripHTML(product){return '<div class="contact-strip"><span class="contact-label">Связаться</span>'+CONTACT_ORDER.map(function(k){var c=CONTACTS[k];return '<a class="contact-ic c-'+k+'" href="'+contactUrl(k,product)+'" target="_blank" rel="noopener" aria-label="Написать в '+c.label+'" title="'+c.label+'">'+icon(c.icon)+'</a>';}).join('')+'</div>';}
 function cardHTML(p,i){
 var si=stockInfo(p),cap=p.qty;
 return '<article class="card reveal" data-id="'+esc(p.id)+'" style="--d:'+(i%8)*45+'ms"><div class="card-media">'
@@ -1840,7 +1855,7 @@ return '<article class="card reveal" data-id="'+esc(p.id)+'" style="--d:'+(i%8)*
 +'<div class="card-actions">'+stepperHTML(p.id,'card',cap,1)
 +'<button class="btn btn-primary btn-add" data-action="add-cart" data-id="'+esc(p.id)+'" data-qtysrc="card"'+(cap===0?' disabled':'')+'>'+icon('cart')+'<span>В корзину</span></button></div>'
 +'<div class="card-actions second"><button class="btn btn-ghost btn-more-card" data-action="open-product" data-id="'+esc(p.id)+'">'+icon('eye')+'Подробнее</button></div>'
-+contactStripHTML()+'</div></article>';
++contactStripHTML(p)+'</div></article>';
 }
 function rowHTML(p){
 var cap=p.qty,scls=p.qty===0?'zero':(p.qty<=3?'low':'ok');
@@ -2722,7 +2737,7 @@ function cleanupDrag(){dragId=null;$$('.cart-line',el.cartBody).forEach(function
 var FALLBACK_IMG=null;
 function onImgError(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.fbk){t.dataset.fbk='1';if(!FALLBACK_IMG)FALLBACK_IMG=letterSVG('С','sup');t.src=FALLBACK_IMG;}}
 function renderFooterSocs(){
-var all=FOOTER_SOCS.map(function(k){return CONTACTS[k];}).concat([AVITO]);
+var all=FOOTER_SOCS.map(function(k){return {url:contactUrl(k),label:CONTACTS[k].label,icon:CONTACTS[k].icon};}).concat([AVITO]);
 el.footerSocs.innerHTML=all.map(function(c){var cls=c.icon==='avito'?'c-avito':'c-'+c.icon;return '<a class="soc-btn '+cls+'" href="'+c.url+'" target="_blank" rel="noopener">'+icon(c.icon)+esc(c.label)+'</a>';}).join('');
 }
 function bindEvents(){
