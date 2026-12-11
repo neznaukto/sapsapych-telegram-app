@@ -520,6 +520,7 @@ select.field-input{cursor:pointer}
 .field-hint{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.45}
 .co-note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:11.5px;line-height:1.5;color:var(--ink-2)}
 .co-note .ic{width:14px;height:14px;color:var(--lagoon-500);flex:none;margin-top:1px}
+.co-privacy{margin:8px 0 0;font-size:10.5px;line-height:1.4;color:var(--muted);text-align:center}
 .co-textarea{width:100%;min-height:84px;max-height:170px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px;line-height:1.45;resize:vertical}
 .co-textarea:focus{outline:none;border-color:var(--lagoon-500);box-shadow:0 0 0 3px var(--tint-teal-bg)}
 .co-field-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -1199,6 +1200,42 @@ function reducedMotion(){return window.matchMedia&&window.matchMedia('(prefers-r
 function pad2(n){return (n<10?'0':'')+n;}
 function fallbackCopy(t){try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();var ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}}
 function copyText(t){return new Promise(function(res){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){res(true);},function(){res(fallbackCopy(t));});}else res(fallbackCopy(t));});}
+
+/* ===== Идентификатор устройства и отпечаток ===== */
+var DEVICE_KEY='sp_device';
+var _fpCache=null;
+function lsAvailable(){try{var k='__sp_t';localStorage.setItem(k,'1');localStorage.removeItem(k);return true;}catch(e){return false;}}
+function readCookie(name){try{var m=document.cookie.match(new RegExp('(?:^|; )'+name+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
+function uuid4(){
+try{
+if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+if(window.crypto&&crypto.getRandomValues){var b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&0x0f)|0x40;b[8]=(b[8]&0x3f)|0x80;var h=[];for(var i=0;i<16;i++){h.push((b[i]+256).toString(16).slice(1));}return h.slice(0,4).join('')+'-'+h.slice(4,6).join('')+'-'+h.slice(6,8).join('')+'-'+h.slice(8,10).join('')+'-'+h.slice(10,16).join('');}
+}catch(e){}
+return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16);});
+}
+function deviceId(){
+if(state._deviceId!=null)return state._deviceId;
+if(!lsAvailable()){state._deviceId='';return '';}
+var id='';
+try{id=localStorage.getItem(DEVICE_KEY)||'';}catch(e){}
+if(!id)id=readCookie('sp_did')||'';
+if(!id)id=uuid4();
+try{localStorage.setItem(DEVICE_KEY,id);}catch(e){}
+try{document.cookie='sp_did='+encodeURIComponent(id)+'; path=/; max-age=31536000; SameSite=Lax';}catch(e){}
+state._deviceId=id;
+return id;
+}
+function cyrb53(str,seed){var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
+function fingerprint(){
+if(_fpCache!=null)return _fpCache;
+try{
+var raw=[navigator.userAgent,screen.width+'x'+screen.height,screen.colorDepth,Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.language,navigator.hardwareConcurrency||0,('ontouchstart' in window)?1:0].join('|');
+var a=('0000000'+cyrb53(raw,0x9e3779b9).toString(16)).slice(-8);
+var b=('0000000'+cyrb53(raw,0x85ebca6b).toString(16)).slice(-8);
+_fpCache=a+b;
+}catch(e){_fpCache='';}
+return _fpCache;
+}
 
 /* ================= Живые данные: JSONP + fetch, без кэша ================= */
 function fetchJSONP(){
@@ -1979,7 +2016,7 @@ html+=commentFieldHTML(c);
 html+=messengerFieldHTML(c,pickup);
 html+='<div class="field"><span class="field-label">'+(pickup?'Склад выдачи':'Склад отгрузки')+'</span><div class="co-wh">'+icon('pin')+'<b>'+esc(WAREHOUSES[pickup?'bal':cw].name)+'</b><span>'+(pickup?'самовывоз со склада':'выбран автоматически<br>по товарам в корзине')+'</span></div></div>';
 html+=pickup?'<p class="cart-note">'+icon('clock')+'Склад Балашиха работает 10:00–17:30, обед 12:00–13:00. Уведомление о готовности придёт в выбранный мессенджер.</p>':MEMO_HTML;
-html+='<div class="cart-actions"><button type="submit" class="btn btn-amber btn-block" id="coSubmit">'+icon('check')+'<span>Отправить заявку · '+fmtPrice(cartTotal())+'</span></button><button type="button" class="btn btn-ghost btn-block" data-action="checkout-back">Назад к списку</button></div></form>';
+html+='<div class="cart-actions"><button type="submit" class="btn btn-amber btn-block" id="coSubmit">'+icon('check')+'<span>Отправить заявку · '+fmtPrice(cartTotal())+'</span></button><button type="button" class="btn btn-ghost btn-block" data-action="checkout-back">Назад к списку</button></div><p class="co-privacy">Мы используем технические данные вашего устройства, чтобы защитить форму от спама.</p></form>';
 return html;
 }
 function successHTML(o){
@@ -2036,7 +2073,7 @@ function clearOrderError(){var box=$('#orderError');if(box&&box.parentNode)box.p
 /* ===== Код подтверждения из мессенджера ===== */
 function requestCodeJSONP(phone,messenger){
 return new Promise(function(resolve,reject){
-var q=DATA_URL+(DATA_URL.indexOf('?')>-1?'&':'?')+'api=code&d='+encodeURIComponent(JSON.stringify({phone:phone,messenger:messenger}));
+var q=DATA_URL+(DATA_URL.indexOf('?')>-1?'&':'?')+'api=code&d='+encodeURIComponent(JSON.stringify({phone:phone,messenger:messenger,device_id:deviceId(),fp:fingerprint()}));
 var cb='__sapcode_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
 var s=document.createElement('script'),done=false;
 function cleanup(){clearTimeout(t);if(window[cb]){window[cb]=function(){};setTimeout(function(){try{delete window[cb];}catch(e){window[cb]=undefined;}},60000);}if(s.parentNode)s.parentNode.removeChild(s);}
@@ -2054,6 +2091,15 @@ var label=MSG_LABEL[cf.channel]||'Telegram';
 var busy=cf.state==='sending';
 var left=Math.max(0,Math.ceil(((cf.resendAt||0)-Date.now())/1000));
 var val=String(cf.value||'');
+if(cf.limit){
+el.codeCard.innerHTML='<div class="code-head"><div class="code-ic">'+icon('alert')+'</div><h3 id="codeTitle">Подтвердите заявку</h3></div>'
++'<div class="code-body"><div class="code-err" role="alert">'+esc(cf.error||'')+'</div></div>'
++'<div class="code-actions">'
++'<button type="button" class="btn btn-primary" data-action="code-retry">'+icon('refresh')+'Попробовать снова</button>'
++'<button type="button" class="btn btn-ghost" data-action="code-change">Изменить номер</button>'
++'</div>';
+return;
+}
 el.codeCard.innerHTML='<div class="code-head"><div class="code-ic">'+icon('tg')+'</div><h3 id="codeTitle">Подтвердите заявку</h3></div>'
 +'<div class="code-body">'
 +'<p>Мы отправили код в <b>'+esc(label)+'</b> на номер '+esc(cf.phone)+'. Введите его ниже.</p>'
@@ -2085,12 +2131,15 @@ closeOverlay(el.codeModal);
 function requestCode(isResend){
 var o=state.pendingOrder;if(!o)return;
 var cf=state.codeFlow||(state.codeFlow={});
-cf.phone=o.phone;cf.channel=o.messenger;cf.state='sending';cf.error=null;cf.value='';
+cf.phone=o.phone;cf.channel=o.messenger;cf.state='sending';cf.error=null;cf.value='';cf.limit=false;
 if(!isResend)cf.resendAt=0;
 renderCodeModal();openOverlay(el.codeModal,'#codeInput');focusCodeInput();
 requestCodeJSONP(o.phone,o.messenger).then(function(res){
 if(!res||res.ok===false){
-cf.state='error';cf.error=(res&&res.error)||'Не удалось отправить код. Попробуйте ещё раз.';renderCodeModal();return;
+cf.state='error';
+cf.limit=!!(res&&LIMIT_CODES[res.code]);
+cf.error=(res&&LIMIT_CODES[res.code])||(res&&res.error)||'Не удалось отправить код. Попробуйте ещё раз.';
+renderCodeModal();return;
 }
 cf.token=res.token;cf.channel=res.channel||cf.channel;
 cf.expiresAt=Date.now()+(res.expires_in||600)*1000;
@@ -2101,12 +2150,12 @@ renderCodeModal();focusCodeInput();startCodeTimer();
 cf.state='error';cf.error='Не удалось отправить код. Проверьте связь и попробуйте ещё раз.';renderCodeModal();
 });
 }
-function returnToCode(msg,expired){
+function returnToCode(msg,expired,limit){
 var o=state.pendingOrder||{};
 state.codeFlow=state.codeFlow||{};
 state.codeFlow.phone=state.codeFlow.phone||o.phone;
 state.codeFlow.channel=state.codeFlow.channel||o.messenger;
-state.codeFlow.error=msg;state.codeFlow.value='';
+state.codeFlow.error=msg;state.codeFlow.value='';state.codeFlow.limit=!!limit;
 if(expired)state.codeFlow.resendAt=0;
 if(el.confirmModal.classList.contains('open'))closeOverlay(el.confirmModal);
 renderCodeModal();openOverlay(el.codeModal,'#codeInput');focusCodeInput();startCodeTimer();
@@ -2122,9 +2171,16 @@ openConfirmStep();
 /* ===== Проверка номера в выбранном мессенджере ===== */
 /* Таймаут задаётся только на клиенте: в Apps Script UrlFetchApp не умеет таймаут. */
 var CHECK_TIMEOUT=20000;
+var LIMIT_CODES={
+limit_device:'С этого устройства сегодня было много заявок. Попробуйте позже или свяжитесь с нами.',
+limit_phone:'На этот номер сегодня уже отправляли коды. Попробуйте завтра или напишите нам — поможем оформить вручную.',
+limit_ip:'Слишком много запросов с вашего подключения. Подождите 15 минут и попробуйте снова.',
+captcha_required:'Подтвердите, что вы не робот.',
+limit_global:'Сейчас слишком много заявок. Попробуйте через пару минут.'
+};
 function checkPhoneJSONP(phone,messenger){
 return new Promise(function(resolve,reject){
-var q=DATA_URL+(DATA_URL.indexOf('?')>-1?'&':'?')+'api=check&d='+encodeURIComponent(JSON.stringify({phone:phone,messenger:messenger}));
+var q=DATA_URL+(DATA_URL.indexOf('?')>-1?'&':'?')+'api=check&d='+encodeURIComponent(JSON.stringify({phone:phone,messenger:messenger,device_id:deviceId(),fp:fingerprint()}));
 var cb='__sapchk_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
 var s=document.createElement('script'),done=false;
 function cleanup(){clearTimeout(t);if(window[cb]){window[cb]=function(){};setTimeout(function(){try{delete window[cb];}catch(e){window[cb]=undefined;}},60000);}if(s.parentNode)s.parentNode.removeChild(s);}
@@ -2184,6 +2240,7 @@ var fullName=[last,name,middle].filter(Boolean).join(' ').trim();
    pickup_datetime, items[].sku). Старые ключи оставлены для совместимости с мостом. */
 var payload={
 messenger:messenger,
+device_id:deviceId(),fp:fingerprint(),
 full_name:fullName,last_name:last,first_name:name,middle_name:middle,
 phone:phone,city:pickup?WAREHOUSES[wh].name:city,
 delivery:pickup?'pickup':'shipping',
@@ -2339,6 +2396,7 @@ renderConfirmModal();var rb=$('#confirmSend');if(rb)rb.focus();
 if($('#checkoutForm'))showOrderError(state.confirmError+'. Корзина сохранена — поправьте данные и отправьте снова.',true);
 }
 function handleResponse(res){
+if(res&&LIMIT_CODES[res.code]){returnToCode(LIMIT_CODES[res.code],false,true);return;}
 if(res&&res.code==='code_invalid'){returnToCode('Код не совпал, попробуйте ещё раз',false);return;}
 if(res&&res.code==='code_expired'){returnToCode('Код устарел, запросите новый',true);return;}
 if(res&&res.code==='code_required'){returnToCode('Введите код из сообщения',false);return;}
@@ -2502,6 +2560,7 @@ case 'confirm-expand':state.confirmExpanded=true;renderConfirmModal();break;
 case 'confirm-collapse':state.confirmExpanded=false;renderConfirmModal();break;
 case 'confirm-cancel':closeConfirm();break;
 case 'code-submit':submitCode();break;
+case 'code-retry':if(state.codeFlow){state.codeFlow.limit=false;state.codeFlow.error=null;}requestCode(true);break;
 case 'code-resend':if(state.codeFlow&&Date.now()>=(state.codeFlow.resendAt||0))requestCode(true);break;
 case 'code-change':closeCodeModal(false);setTimeout(function(){var i=$('#coPhone');if(i){i.focus();try{i.select();}catch(e){}}},140);break;
 case 'check-phone':closeOverlay(el.checkModal);setTimeout(function(){var i=$('#coPhone');if(i){i.focus();try{i.select();}catch(e){}}},140);break;
@@ -2657,6 +2716,7 @@ if(mq.addEventListener)mq.addEventListener('change',h);else if(mq.addListener)mq
 }
 function init(){
 document.documentElement.dataset.theme=state.theme==='dark'?'dark':'light';
+deviceId();
 el.yearNow.textContent=String(new Date().getFullYear());
 state._url=readUrl();
 /* Склад/категорию/поиск/сортировку применяем ДО первого запроса:
