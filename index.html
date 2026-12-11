@@ -1305,10 +1305,6 @@ color-scheme:light;
 <div id="filtersReal" hidden>
 <div id="catFilters"></div>
 <section class="f-group">
-<label class="switch-row"><span>Только в наличии</span><span class="switch"><input type="checkbox" id="onlyStock"><span class="switch-track"></span></span></label>
-<label class="switch-row"><span>С оптовой ценой</span><span class="switch"><input type="checkbox" id="onlyOpt"><span class="switch-track"></span></span></label>
-</section>
-<section class="f-group">
 <div class="f-head"><h4>Цена за 1 шт, ₽</h4><button class="f-reset" data-action="price-reset" id="priceReset" hidden>Сброс</button></div>
 <div class="range">
 <div class="range-track"><div class="range-fill" id="priceFill"></div></div>
@@ -1465,11 +1461,14 @@ var FILTERS_BY_CATEGORY={
 'Сапборды':[
 {key:'length',type:'range',field:'length',step:1,unit:'см',title:'Длина',any:'Любая длина'},
 {key:'width',type:'range',field:'width',step:0.5,unit:'см',title:'Ширина',any:'Любая ширина',decimals:1},
-{key:'brand',type:'multi',field:'brand',title:'Бренд'},
+{key:'brand',type:'multi',field:'brand',title:'Бренд',urlKey:'br',searchPlaceholder:'Поиск бренда…'},
 {key:'kit',type:'multi',field:'equipment',title:'Комплектация',options:[
 {value:'paddle',label:'С двухсторонним веслом',match:/двухсторонн/i},
 {value:'seat',label:'С сиденьем',match:/сидень/i}
 ]}
+],
+'Аксессуары для SUP':[
+{key:'subcategory',type:'multi',field:'subcategory',title:'Категория',urlKey:'scat',sortByCount:true,exclusive:true,searchPlaceholder:'Поиск по категориям…'}
 ]
 /* Новые категории добавляются сюда: 'Отопители':[ … ], 'Каяки':[ … ] */
 };
@@ -1621,7 +1620,7 @@ var equipment=String(pick(r,['equipment','kit','комплектация'])||'')
 var imgRaw=pick(r,['imageUrl','image','img','photo','фото','ссылка на фото']);
 var p={id:String(r.id||(wh+'-'+art+'-'+i)),art:art,name:String(name),cat:cat,price:price,oldPrice:oldPrice,sale:sale,opt:opt,optQty:optQty>0?optQty:null,wh:wh,qty:qty,
 length:length>0?length:null,width:width>0?width:null,thickness:thickness>0?thickness:null,dimsLabel:dimsLabel,load:load>0?load:null,
-brand:brand,equipment:equipment,
+brand:brand,equipment:equipment,subcategory:String(pick(r,['subcategory','subcat','подкатегория'])||'').trim(),
 layers:pick(r,['layers','material','материал'])||(/двухслойн/i.test(equipment)?'Двухслойный':null),
 desc:String(pick(r,['desc','description','описание'])||''),
 _imgUrl:typeof imgRaw==='string'&&/^(https?:|data:)/.test(imgRaw)?imgRaw:null,
@@ -1654,7 +1653,7 @@ var uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);imgCache[key
 var state={
 products:[],loading:true,dataError:null,_deep:false,_art:null,_artTriedOther:false,
 warehouse:lsGet(LS.wh,'bal'),search:'',cat:'all',sub:'all',
-price:[0,100000],priceTouched:false,bounds:[0,100000],onlyStock:false,onlyOpt:false,favOnly:false,
+price:[0,100000],priceTouched:false,bounds:[0,100000],favOnly:false,
 sort:'price-asc',view:lsGet(LS.view,'grid'),limit:PAGE_SIZE,
 cf:{},fbounds:{},brandQuery:'',
 favorites:{},favCount:0,cart:lsGet(LS.cart,[]),savedViews:lsGet(LS.views,[]),
@@ -1670,7 +1669,7 @@ if(!Array.isArray(state.savedViews))state.savedViews=[];
 var el={};
 ['loader','loaderFill','loaderStatus','loaderPct','topbar','themeBtn','favTopBtn','favBadge','cartTopBtn','cartBadge',
 'statModels','statUnits','statPrice','statOpt','statOptLabel','searchInput','searchClear','filtersBtn','filtersBadge',
-'chips','subRow','viewsList','filtersPanel','filtersSk','filtersReal','catFilters','onlyStock','onlyOpt',
+'chips','subRow','viewsList','filtersPanel','filtersSk','filtersReal','catFilters',
 'priceFill','priceMin','priceMax','priceMinVal','priceMaxVal','priceReset','resultsLine','sortSelect','viewGridBtn','viewTableBtn',
 'bulkbar','bulkCount','grid','tableWrap','selectAll','tableBody','skeleton','emptyState','dataError','dataErrorText','loadMoreBtn',
 'footerSocs','yearNow','scrim','productDrawer','drawerTitle','productBody','productFoot','cartDrawer','cartHeadCount',
@@ -1716,7 +1715,7 @@ var vals=multiValues(def,base);
 var sel2=state.cf[def.key];
 if(sel2){
 var nb={};Object.keys(sel2).forEach(function(v){if(vals.indexOf(v)>-1)nb[v]=true;});
-if(def.options){state.cf[def.key]=Object.keys(nb).length?nb:null;}
+if(def.options||def.exclusive){state.cf[def.key]=Object.keys(nb).length?nb:null;}
 else{state.cf[def.key]=(Object.keys(nb).length===vals.length)?null:(Object.keys(nb).length?nb:{});}
 }
 }
@@ -1734,8 +1733,6 @@ return multiValues(def,base).length>0;
 function passGlobal(p){
 if(state.favOnly&&!state.favorites[p.id])return false;
 if(p.price<state.price[0]||p.price>state.price[1])return false;
-if(state.onlyOpt&&!p.opt)return false;
-if(state.onlyStock&&p.qty<=0)return false;
 if(state.search){var toks=state.search.toLowerCase().split(/\s+/).filter(Boolean);var hay=(p.name+' '+p.art+' '+CAT_LABEL[p.cat]+' '+(p.brand||'')).toLowerCase();for(var i=0;i<toks.length;i++)if(hay.indexOf(toks[i])===-1)return false;}
 return true;
 }
@@ -1778,13 +1775,12 @@ if(u.get('cat')&&CAT_LABEL[u.get('cat')]&&u.get('cat')!=='all')o.cat=u.get('cat'
 if(u.get('sub')==='sale')o.sub='sale';
 if(u.get('q'))o.q=u.get('q');
 if(u.get('sort')&&SORTS[u.get('sort')])o.sort=u.get('sort');
-if(u.get('stock')==='1')o.stock=true;
-if(u.get('opt')==='1')o.opt=true;
 function rng(v){var m=String(v||'').split('-');if(m.length===2&&isFinite(+m[0])&&isFinite(+m[1]))return[+m[0],+m[1]];return null;}
 if(rng(u.get('p')))o.p=rng(u.get('p'));
 o.ranges={};
 u.forEach(function(v,k){if(k!=='p'&&k!=='br'&&k!=='kit'&&rng(v))o.ranges[k]=rng(v);});
 if(u.get('br'))o.br=u.get('br').split(',').map(function(s){return s.trim();}).filter(Boolean);
+if(u.get('scat'))o.scat=u.get('scat').split(',').map(function(s){return s.trim();}).filter(Boolean);
 if(u.get('kit'))o.kit=u.get('kit').split(',').filter(Boolean);
 if(u.get('art'))o.art=u.get('art');
 return o;
@@ -1799,14 +1795,12 @@ if(state.cat!=='all')u.set('cat',state.cat);
 if(state.sub==='sale')u.set('sub','sale');
 if(state.search)u.set('q',state.search);
 if(state.sort!=='price-asc')u.set('sort',state.sort);
-if(state.onlyStock)u.set('stock','1');
-if(state.onlyOpt)u.set('opt','1');
 if(priceNarrowed())u.set('p',state.price[0]+'-'+state.price[1]);
 defsForCat().forEach(function(def){
 var sel=state.cf[def.key];
 if(def.type==='range'){if(sel&&sel.touched)u.set(def.key,sel.lo+'-'+sel.hi);}
 else if(def.options){var ks=Object.keys(sel||{});if(ks.length)u.set(def.key,ks.join(','));}
-else if(sel){var bs=Object.keys(sel);if(bs.length)u.set('br',bs.join(','));}
+else if(sel){var bs=Object.keys(sel);if(bs.length)u.set(def.urlKey||def.key,bs.join(','));}
 });
 var qs=u.toString();
 history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
@@ -1820,10 +1814,13 @@ var b=state.fbounds[def.key],v=o.ranges&&o.ranges[def.key];
 if(b&&v){var lo=clamp(v[0],b[0],b[1]),hi=clamp(v[1],b[0],b[1]);if(lo<=hi)state.cf[def.key]={lo:lo,hi:hi,touched:lo>b[0]||hi<b[1]};}
 }else if(def.options){
 if(o.kit){var sel={};o.kit.forEach(function(v){if(def.options.some(function(x){return x.value===v;}))sel[v]=true;});if(Object.keys(sel).length)state.cf[def.key]=sel;}
-}else if(o.br){
+}else{
+var src=def.urlKey==='br'?o.br:(def.urlKey==='scat'?o.scat:null);
+if(src){
 var vals=multiValues(def,baseList()),sel2={};
-o.br.forEach(function(b){if(vals.indexOf(b)>-1)sel2[b]=true;});
+src.forEach(function(b){if(vals.indexOf(b)>-1)sel2[b]=true;});
 if(Object.keys(sel2).length&&Object.keys(sel2).length!==vals.length)state.cf[def.key]=sel2;
+}
 }
 });
 state._urlPending=null;
@@ -1917,8 +1914,6 @@ if(o.cat)state.cat=o.cat;
 if(o.sub)state.sub=o.sub;
 if(o.q)state.search=o.q;
 if(o.sort)state.sort=o.sort;
-if(o.stock)state.onlyStock=true;
-if(o.opt)state.onlyOpt=true;
 if(o.p){state.price=[clamp(o.p[0],state.bounds[0],state.bounds[1]),clamp(o.p[1],state.bounds[0],state.bounds[1])];state.priceTouched=true;}
 state._urlPending=o;
 if(o.art)state._art=o.art;
@@ -1977,15 +1972,16 @@ return '<section class="f-group" data-fgroup="'+def.key+'">'
 }
 function multiGroupHTML(def){
 var base=baseList(),vals=multiValues(def,base),sel=state.cf[def.key];
+if(def.sortByCount)vals.sort(function(a,b){var ca=optionFacet(def,a),cb=optionFacet(def,b);return cb-ca||a.localeCompare(b,'ru');});
 var head='<div class="f-head"><h4>'+esc(def.title)+'</h4><span class="f-count" data-fcount="'+def.key+'">0</span><button class="f-reset" data-action="multi-reset" data-filter="'+def.key+'" data-freset="'+def.key+'" hidden>Сброс</button></div>';
 var tools='';
 if(!def.options){
-if(vals.length>8)tools+='<div class="brand-search">'+icon('search')+'<input type="search" data-brandsearch placeholder="Поиск бренда…" aria-label="Поиск по брендам"></div>';
+if(vals.length>8)tools+='<div class="brand-search">'+icon('search')+'<input type="search" data-brandsearch placeholder="'+esc(def.searchPlaceholder||'Поиск')+'" aria-label="'+esc(def.title)+'"></div>';
 tools+='<div class="multi-actions"><button type="button" data-action="multi-all" data-filter="'+def.key+'">Выбрать все</button><button type="button" data-action="multi-none" data-filter="'+def.key+'">Снять все</button></div>';
 }
 var rows=vals.map(function(v){
 var label=def.options?(def.options.filter(function(o){return o.value===v;})[0]||{}).label||v:v;
-var checked=def.options?!!(sel&&sel[v]):(sel==null||!!sel[v]);
+var checked=def.options?!!(sel&&sel[v]):(def.exclusive?!!(sel&&sel[v]):(sel==null||!!sel[v]));
 return '<label class="check brand-row" data-mrow="'+def.key+'" data-mval="'+esc(v)+'"><input type="checkbox" data-mchk="'+def.key+'" value="'+esc(v)+'"'+(checked?' checked':'')+'><span class="check-box"></span><span class="opt-name">'+esc(label)+'</span><span class="opt-count" data-mcount="'+def.key+'">0</span></label>';
 }).join('');
 return '<section class="f-group" data-fgroup="'+def.key+'">'+head+tools+'<div class="brands" data-mlist="'+def.key+'">'+rows+'</div></section>';
@@ -2015,7 +2011,7 @@ var mi=$('input[data-end="min"]',g),ma=$('input[data-end="max"]',g);
 if(mi&&ma){mi.value=sel.lo;ma.value=sel.hi;mi.style.zIndex=sel.lo>(b[0]+b[1])/2?5:3;ma.style.zIndex=4;}
 }else{
 var sel2=state.cf[key];
-var narrowed=def.options?!!(sel2&&Object.keys(sel2).length):sel2!=null;
+var narrowed=(def.options||def.exclusive)?!!(sel2&&Object.keys(sel2).length):sel2!=null;
 var rst2=$('[data-freset="'+key+'"]',g);if(rst2)rst2.hidden=!narrowed;
 var q=(state.brandQuery||'').toLowerCase();
 $$('[data-mrow="'+key+'"]',g).forEach(function(row){
@@ -2023,7 +2019,7 @@ var v=row.getAttribute('data-mval');
 var c=optionFacet(def,v);
 var ce=$('[data-mcount]',row);if(ce)ce.textContent=c;
 var inp=$('input',row);
-var checked=def.options?!!(sel2&&sel2[v]):(sel2==null||!!sel2[v]);
+var checked=def.options?!!(sel2&&sel2[v]):(def.exclusive?!!(sel2&&sel2[v]):(sel2==null||!!sel2[v]));
 if(inp)inp.checked=checked;
 row.hidden=(c===0&&!checked)||(!def.options&&q&&v.toLowerCase().indexOf(q)===-1);
 row.classList.toggle('zero',c===0);
@@ -2102,8 +2098,6 @@ if(state.search)pills.push({key:'search',label:'Поиск: «'+state.search+'»
 if(state.sub==='sale')pills.push({key:'sub',label:'Распродажа',sale:true});
 if(state.favOnly)pills.push({key:'fav',label:'Избранное'});
 if(priceNarrowed())pills.push({key:'price',label:fmtPrice(state.price[0])+' — '+fmtPrice(state.price[1])});
-if(state.onlyStock)pills.push({key:'stock',label:'В наличии'});
-if(state.onlyOpt)pills.push({key:'opt',label:'С оптом'});
 defsForCat().forEach(function(def){
 var sel=state.cf[def.key];
 if(def.type==='range'){if(sel&&sel.touched)pills.push({key:'f:'+def.key,label:def.title+' '+fmtDim(sel.lo,def.decimals)+'–'+fmtDim(sel.hi,def.decimals)+' '+def.unit});}
@@ -2113,7 +2107,7 @@ else if(sel){var bs=Object.keys(sel);pills.push({key:'f:'+def.key,label:def.titl
 el.pills.innerHTML=pills.map(function(p){return '<span class="pill'+(p.sale?' sale':'')+'">'+esc(p.label)+'<button class="pill-x" data-action="remove-pill" data-pill="'+esc(p.key)+'" aria-label="Убрать фильтр '+esc(p.label)+'">'+icon('close')+'</button></span>';}).join('');
 }
 function updateFilterBadge(){
-var n=(priceNarrowed()?1:0)+(state.onlyStock?1:0)+(state.onlyOpt?1:0)+(state.sub==='sale'?1:0);
+var n=(priceNarrowed()?1:0)+(state.sub==='sale'?1:0);
 defsForCat().forEach(function(def){
 var sel=state.cf[def.key];
 if(def.type==='range'){if(sel&&sel.touched)n++;}
@@ -2204,7 +2198,6 @@ function syncControls(){
 if(document.activeElement!==el.searchInput)el.searchInput.value=state.search;
 el.searchClear.hidden=!state.search;
 el.sortSelect.value=state.sort;
-el.onlyStock.checked=state.onlyStock;el.onlyOpt.checked=state.onlyOpt;
 $$('.wh-btn').forEach(function(b){var on=b.dataset.wh===state.warehouse;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));});
 $$('#chips .chip').forEach(function(b){b.classList.toggle('active',b.dataset.cat===state.cat);});
 el.viewGridBtn.classList.toggle('active',state.view==='grid');
@@ -2790,7 +2783,7 @@ else snap[def.key]=sel?Object.keys(sel):null;
 return snap;
 }
 function saveCurrentView(name){
-var v={id:'v'+Date.now().toString(36),name:name,warehouse:state.warehouse,cat:state.cat,sub:state.sub,search:state.search,price:state.price.slice(),onlyStock:state.onlyStock,onlyOpt:state.onlyOpt,favOnly:state.favOnly,sort:state.sort,cf:cfSnapshot()};
+var v={id:'v'+Date.now().toString(36),name:name,warehouse:state.warehouse,cat:state.cat,sub:state.sub,search:state.search,price:state.price.slice(),favOnly:state.favOnly,sort:state.sort,cf:cfSnapshot()};
 state.savedViews.push(v);if(state.savedViews.length>6)state.savedViews.shift();
 lsSet(LS.views,state.savedViews);renderSavedViews();toast('Вид «'+name+'» сохранён.','success');
 }
@@ -2801,7 +2794,7 @@ state.cat=CAT_LABEL[v.cat]?v.cat:'all';state.sub=v.sub==='sale'?'sale':'all';
 state.search=v.search||'';
 state.price=[clamp(v.price&&v.price[0]!=null?v.price[0]:state.bounds[0],state.bounds[0],state.bounds[1]),clamp(v.price&&v.price[1]!=null?v.price[1]:state.bounds[1],state.bounds[0],state.bounds[1])];
 if(state.price[0]>state.price[1])state.price=state.bounds.slice();
-state.onlyStock=!!v.onlyStock;state.onlyOpt=!!v.onlyOpt;state.favOnly=!!v.favOnly;state.priceTouched=true;
+state.favOnly=!!v.favOnly;state.priceTouched=true;
 state.sort=SORTS[v.sort]?v.sort:'price-asc';
 state.cf={};recomputeBounds();
 if(v.cf){
@@ -2847,7 +2840,7 @@ if(action)node.querySelector('.toast-action').addEventListener('click',function(
 }
 function resetFilters(silent){
 state.search='';state.sub='all';state.price=state.bounds.slice();state.priceTouched=false;
-state.onlyStock=false;state.onlyOpt=false;state.favOnly=false;
+state.favOnly=false;
 state.cf={};state.brandQuery='';
 recomputeBounds();buildCatFilters();renderSubRow();syncControls();applyAndRender();
 if(!silent)toast('Фильтры сброшены — показан полный список категории.','info');
@@ -2930,8 +2923,6 @@ if(key==='search'){state.search='';el.searchInput.value='';}
 else if(key==='sub')state.sub='all';
 else if(key==='fav')state.favOnly=false;
 else if(key==='price'){state.price=state.bounds.slice();state.priceTouched=false;}
-else if(key==='stock')state.onlyStock=false;
-else if(key==='opt')state.onlyOpt=false;
 else if(key.indexOf('f:')===0){
 var parts=key.slice(2).split(':'),fk2=parts[0],fv=parts[1];
 var def2=null;defsForCat().forEach(function(d){if(d.key===fk2)def2=d;});
@@ -2981,13 +2972,11 @@ case 'copy-number':{var n=state.lastOrder?state.lastOrder.number:'';copyText(n).
 function onChange(e){
 var t=e.target;
 if(t.id==='sortSelect'){state.sort=t.value;applyAndRender();return;}
-if(t.id==='onlyStock'){state.onlyStock=t.checked;applyAndRender();return;}
-if(t.id==='onlyOpt'){state.onlyOpt=t.checked;applyAndRender();return;}
 if(t.dataset&&t.dataset.mchk!=null){
 var key=t.dataset.mchk,val=t.value,def=null;
 defsForCat().forEach(function(d){if(d.key===key)def=d;});
 if(!def)return;
-if(def.options){
+if(def.options||def.exclusive){
 var sel=state.cf[key]||{};
 if(t.checked)sel[val]=true;else delete sel[val];
 state.cf[key]=Object.keys(sel).length?sel:null;
