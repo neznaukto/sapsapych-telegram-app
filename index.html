@@ -2096,7 +2096,7 @@ el.codeCard.innerHTML='<div class="code-head"><div class="code-ic">'+icon('alert
 +'<div class="code-body"><div class="code-err" role="alert">'+esc(cf.error||'')+'</div></div>'
 +'<div class="code-actions">'
 +'<button type="button" class="btn btn-primary" data-action="code-retry">'+icon('refresh')+'Попробовать снова</button>'
-+'<button type="button" class="btn btn-ghost" data-action="code-change">Изменить номер</button>'
++'<button type="button" class="btn btn-ghost" data-action="code-back">Вернуться к заявке</button>'
 +'</div>';
 return;
 }
@@ -2110,7 +2110,7 @@ el.codeCard.innerHTML='<div class="code-head"><div class="code-ic">'+icon('tg')+
 +'<div class="code-actions">'
 +'<button type="button" class="btn btn-primary" id="codeSubmit" data-action="code-submit"'+(val.length===4&&!busy?'':' disabled')+'>'+icon('check')+'Подтвердить</button>'
 +'<button type="button" class="btn btn-ghost" id="codeResend" data-action="code-resend"'+(left>0||busy?' disabled':'')+'>'+icon('refresh')+(left>0?('Отправить код ещё раз · '+left+' с'):'Отправить код ещё раз')+'</button>'
-+'<button type="button" class="btn btn-ghost" data-action="code-change"'+(busy?' disabled':'')+'>Изменить номер</button>'
++'<button type="button" class="btn btn-ghost" data-action="code-back"'+(busy?' disabled':'')+'>Вернуться к заявке</button>'
 +'</div>';
 }
 function startCodeTimer(){
@@ -2157,16 +2157,15 @@ state.codeFlow.phone=state.codeFlow.phone||o.phone;
 state.codeFlow.channel=state.codeFlow.channel||o.messenger;
 state.codeFlow.error=msg;state.codeFlow.value='';state.codeFlow.limit=!!limit;
 if(expired)state.codeFlow.resendAt=0;
-if(el.confirmModal.classList.contains('open'))closeOverlay(el.confirmModal);
 renderCodeModal();openOverlay(el.codeModal,'#codeInput');focusCodeInput();startCodeTimer();
 }
 function submitCode(){
 var cf=state.codeFlow;if(!cf)return;
 var v=String(cf.value||'').replace(/\D/g,'');
 if(v.length!==4){var inp=$('#codeInput');if(inp){inp.classList.add('invalid');setTimeout(function(){inp.classList.remove('invalid');},400);}return;}
+if(state.orderBusy)return;
 if(state.pendingOrder&&state.pendingOrder.payload){state.pendingOrder.payload.verify_token=cf.token||'';state.pendingOrder.payload.verify_code=v;}
-closeCodeModal(true);
-openConfirmStep();
+sendWithCode();
 }
 /* ===== Проверка номера в выбранном мессенджере ===== */
 /* Таймаут задаётся только на клиенте: в Apps Script UrlFetchApp не умеет таймаут. */
@@ -2261,13 +2260,13 @@ function chkDone(){chkBtn.disabled=false;chkBtn.innerHTML=chkOrig;try{chkBtn.foc
 chkBtn.disabled=true;chkBtn.innerHTML='<span class="spinner"></span><span>Проверяем номер…</span>';
 checkPhoneJSONP(phone,messenger).then(function(res){
 chkDone();
-if(res&&res.found===true){requestCode(false);return;}
+if(res&&res.found===true){openConfirmStep();return;}
 if(res&&res.found===false){showCheckModal(res);return;}
-toast('Не удалось проверить номер — отправим код в выбранный мессенджер.','warn');
-requestCode(false);
+toast('Не удалось проверить номер — продолжим оформление.','warn');
+openConfirmStep();
 }).catch(function(){
 chkDone();
-toast('Не удалось проверить номер — отправим код в выбранный мессенджер.','warn');
+toast('Не удалось проверить номер — продолжим оформление.','warn');
 requestCode(false);
 });
 }
@@ -2376,19 +2375,44 @@ el.confirmCard.innerHTML='<div class="oc" data-state="'+st+'"'+(sending?' aria-b
 +'</div></header>'+body+ocFootHTML(o,st)+'</div>';
 }
 function closeConfirm(){if(state.orderBusy)return;state.pendingOrder=null;state.confirmExpanded=false;state.confirmState='draft';closeOverlay(el.confirmModal);}
+function orderSucceeded(number,o){
+state.orderBusy=false;state.pendingOrder=null;state.orderError=null;state.confirmState='draft';
+state.lastOrder={number:number,mode:o.pickup?'pickup':'delivery',items:o.items,units:o.units,total:o.total,warehouse:o.wh,city:o.city,messenger:o.messenger,pickupDate:o.date,pickupSlot:o.slot,name:o.name};
+state.cart=[];persistCart();state.cartStep='success';state.coCache={};state.coMode='delivery';state.codeFlow=null;
+if(state.codeTimer){clearInterval(state.codeTimer);state.codeTimer=null;}
+closeOverlay(el.codeModal);closeOverlay(el.confirmModal);
+renderCart();updateBadges();
+toast('Заявка №'+state.lastOrder.number+' принята. '+(o.pickup?'Уведомление о готовности придёт в ':'Договор отправим в ')+MSG_LABEL[o.messenger]+'.','success');
+}
+function parseOrderNumber(res){return res.number!=null?String(res.number).trim():(res.num!=null?String(res.num).trim():'');}
+/* Отправка после ввода кода: код — последнее действие */
+function sendWithCode(){
+var o=state.pendingOrder;if(!o||state.orderBusy)return;
+var cf=state.codeFlow;
+state.orderBusy=true;if(cf)cf.state='sending';renderCodeModal();
+function back(msg,opts){
+state.orderBusy=false;
+if(cf)cf.state='ready';
+returnToCode(msg,opts&&opts.expired,opts&&opts.limit);
+}
+submitOrderJSONP(o.payload).then(function(res){
+if(res&&LIMIT_CODES[res.code]){back(LIMIT_CODES[res.code],{limit:true});return;}
+if(res&&res.code==='code_invalid'){back('Код не совпал, попробуйте ещё раз');return;}
+if(res&&res.code==='code_expired'){back('Код устарел, запросите новый',{expired:true});return;}
+if(res&&res.code==='code_required'){back('Введите код из сообщения');return;}
+if(!res||res.ok===false){state.orderBusy=false;if(cf){cf.state='ready';cf.error=(res&&res.error)||'Не удалось отправить заявку. Попробуйте ещё раз.';}renderCodeModal();return;}
+var num=parseOrderNumber(res);
+if(!num){state.orderBusy=false;if(cf){cf.state='ready';cf.error='Мост не вернул номер заявки.';}renderCodeModal();return;}
+orderSucceeded(num,o);
+}).catch(function(){
+state.orderBusy=false;if(cf){cf.state='ready';cf.error='Не удалось отправить заявку. Проверьте связь и попробуйте ещё раз.';}renderCodeModal();
+});
+}
 function sendPendingOrder(){
 var o=state.pendingOrder;
 if(!o||state.orderBusy)return;
 state.orderBusy=true;state.orderError=null;state.confirmError=null;state.confirmState='sending';
 renderConfirmModal();
-function succeed(number){
-state.orderBusy=false;state.pendingOrder=null;state.orderError=null;state.confirmState='draft';
-state.lastOrder={number:number,mode:o.pickup?'pickup':'delivery',items:o.items,units:o.units,total:o.total,warehouse:o.wh,city:o.city,messenger:o.messenger,pickupDate:o.date,pickupSlot:o.slot,name:o.name};
-state.cart=[];persistCart();state.cartStep='success';state.coCache={};state.coMode='delivery';
-closeOverlay(el.confirmModal);
-renderCart();updateBadges();
-toast('Заявка №'+state.lastOrder.number+' принята. '+(o.pickup?'Уведомление о готовности придёт в ':'Договор отправим в ')+MSG_LABEL[o.messenger]+'.','success');
-}
 function fail(err){
 state.orderBusy=false;
 state.confirmError=String((err&&err.message)||'ошибка отправки');state.confirmState='error';
@@ -2401,9 +2425,9 @@ if(res&&res.code==='code_invalid'){returnToCode('Код не совпал, по�
 if(res&&res.code==='code_expired'){returnToCode('Код устарел, запросите новый',true);return;}
 if(res&&res.code==='code_required'){returnToCode('Введите код из сообщения',false);return;}
 if(!res||res.ok===false){fail(new Error((res&&res.error)||'мост отклонил заявку'));return;}
-var num=res.number!=null?String(res.number).trim():(res.num!=null?String(res.num).trim():'');
+var num=parseOrderNumber(res);
 if(!num){fail(new Error('мост не вернул номер заявки'));return;}
-succeed(num);
+orderSucceeded(num,o);
 }
 if(hasGAS()){
 google.script.run.withSuccessHandler(handleResponse).withFailureHandler(fail)[API.submitOrder](o.payload);
@@ -2411,7 +2435,6 @@ google.script.run.withSuccessHandler(handleResponse).withFailureHandler(fail)[AP
 submitOrderJSONP(o.payload).then(handleResponse,fail);
 }
 }
-
 /* ================= CSV ================= */
 function csvCell(v){var s=String(v==null?'':v);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
 function downloadCSV(filename,rows){
@@ -2555,14 +2578,14 @@ case 'set-warehouse':{var wh=btn.dataset.wh;if(wh===state.warehouse)break;state.
 case 'toggle-theme':state.theme=state.theme==='light'?'dark':'light';document.documentElement.dataset.theme=state.theme;lsSet(LS.theme,state.theme);break;
 case 'toggle-fav-only':if(!state.favOnly&&state.favCount===0){toast('В избранном пока пусто — нажмите на сердечко на карточке.','info');break;}state.favOnly=!state.favOnly;syncControls();applyAndRender();break;
 case 'open-cart':openCart();break;
-case 'confirm-send':sendPendingOrder();break;
+case 'confirm-send':if(!state.orderBusy)requestCode(false);break;
 case 'confirm-expand':state.confirmExpanded=true;renderConfirmModal();break;
 case 'confirm-collapse':state.confirmExpanded=false;renderConfirmModal();break;
 case 'confirm-cancel':closeConfirm();break;
 case 'code-submit':submitCode();break;
 case 'code-retry':if(state.codeFlow){state.codeFlow.limit=false;state.codeFlow.error=null;}requestCode(true);break;
 case 'code-resend':if(state.codeFlow&&Date.now()>=(state.codeFlow.resendAt||0))requestCode(true);break;
-case 'code-change':closeCodeModal(false);setTimeout(function(){var i=$('#coPhone');if(i){i.focus();try{i.select();}catch(e){}}},140);break;
+case 'code-back':closeCodeModal(false);setTimeout(function(){var b=$('#confirmSend');if(b){b.focus();}},140);break;
 case 'check-phone':closeOverlay(el.checkModal);setTimeout(function(){var i=$('#coPhone');if(i){i.focus();try{i.select();}catch(e){}}},140);break;
 case 'check-messenger':closeOverlay(el.checkModal);setTimeout(function(){var box=$('.msg-pick',el.cartBody);if(!box)return;box.classList.add('flash');var inp=box.querySelector('input');if(inp){try{inp.focus();}catch(e){}}setTimeout(function(){box.classList.remove('flash');},2400);},140);break;
 case 'reload-data':loadData(false);break;
