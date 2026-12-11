@@ -3193,11 +3193,11 @@ var LIMITS={
 limit_phone:{icon:'phone',tone:'a',title:'Код уже отправляли',
 lines:['Мы уже отправляли код на этот номер сегодня.','Подождите до завтра или напишите нам — оформим вручную.'],
 main:{l:'Указать другой номер',a:'backform',i:'back'},sec:{l:'Вернуться к заявке',a:'toconfirm',i:'chev'}},
-limit_device:{icon:'phone',tone:'a',title:'Сегодня уже отправляли',
-lines:['С этого телефона сегодня уже отправляли заявки.','Попробуйте завтра или напишите нам — оформим вручную.'],
+limit_device:{icon:'phone',tone:'a',title:'Слишком много заявок с одного номера телефона, за сегодня',
+lines:['Попробуйте завтра или напишите нам — оформим вручную.'],
 main:{l:'Вернуться к заявке',a:'toconfirm',i:'back'},sec:{l:'Указать другой номер',a:'backform',i:'chev'}},
-limit_ip:{icon:'refresh',tone:'t',title:'Сейчас не отправляется',
-lines:['Попробуйте с другого интернета — например, с телефона вместо Wi-Fi.','Если не поможет, напишите нам.'],
+limit_ip:{icon:'refresh',tone:'t',title:'Ошибка отправки',
+lines:['Попробуйте позже.','Если не поможет, напишите нам — оформим вручную.'],
 main:{l:'Попробовать ещё раз',a:'retry',i:'refresh'},sec:{l:'Вернуться к заявке',a:'toconfirm',i:'back'}},
 limit_fp:{icon:'clock',tone:'a',title:'Приём заявок на паузе',
 lines:['Мы ненадолго приостановили приём заявок.','Напишите нам — оформим вручную.'],
@@ -3230,12 +3230,12 @@ o.units+' '+plural(o.units,'единица','единицы','единиц')+(o.
 function wCodeView(){
 var o=wOrder(),w=o.wayLabel;
 var val=W.value||'',bad=W.err==='invalid',exp=W.err==='expired',soon=W.err==='soon';
-var sub=exp?'Код действует 10 минут, этот уже не подходит.':'Отправили 4 цифры на номер '+o.phone+'.';
+var sub=exp?'Код действует 5 минут, этот уже не подходит.':'Отправили 4 цифры на номер '+o.phone+'.';
 var cells=[0,1,2,3].map(function(i){var d=val.charAt(i);
 return '<div class="cell'+(d?' f':'')+(i===val.length&&!W.busy?' now':'')+'">'+(d?esc(d):'')+'</div>';}).join('');
 var slot='';
-if(bad)slot='<div class="err">'+wIc('alert')+'<div><b>Код не совпал</b><p>Проверьте цифры в '+esc(w)+' и введите ещё раз.</p></div></div>';
-else if(exp)slot='<div class="err warn">'+wIc('clock')+'<div><b>Код устарел</b><p>Код действует 10 минут, этот уже не подходит. Отправим новый?</p></div></div>';
+if(bad)slot='<div class="err">'+wIc('alert')+'<div><b>Код не совпал</b><p>Проверьте код в '+esc(w)+' и введите ещё раз.</p></div></div>';
+else if(exp)slot='<div class="err warn">'+wIc('clock')+'<div><b>Код устарел</b><p>Код действует 5 минут, этот уже не подходит. Отправим новый?</p></div></div>';
 else if(soon)slot='<div class="err warn" role="status">'+wIc('clock')+'<div><b>Слишком часто</b><p>Новый код можно отправить через <span>'+wMmss(W.left)+'</span>. Подождите немного или вернитесь к заявке.</p></div></div>';
 var L=2*Math.PI*8.5,off=L*(1-wClamp(W.left/60,0,1));
 var inner=W.left>0
@@ -3247,7 +3247,7 @@ return wHead('Введите код из '+w,'Шаг 4 · последний',3,
 '<div class="win-b"><div class="mid" style="padding-bottom:0"><span class="big a">'+wIc('key')+'</span><h3>Введите код из '+esc(w)+'</h3><p>'+esc(sub)+'</p></div>'+
 '<div class="code'+(bad?' bad':'')+'"><div class="cells">'+cells+'</div>'+
 '<input id="winCode" data-f="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" value="'+esc(val)+'" aria-label="Код из 4 цифр"'+(W.busy?' disabled':'')+'></div>'+
-'<div class="cmeta">'+wIc('clock')+'Код действует <b>10 минут</b></div>'+
+'<div class="cmeta">'+wIc('clock')+'Код действует <b>5 минут</b></div>'+
 '<div class="eslot">'+slot+'</div>'+
 '<button class="resend'+(W.left>0?' wait':'')+'" data-a="resend"'+(W.busy?' disabled':'')+'>'+inner+'</button>'+
 '<p class="hint" style="margin-top:11px">Не приходит? Откройте чат с СапСапыч в '+esc(w)+' и посмотрите последнее сообщение.</p>'+
@@ -3260,7 +3260,7 @@ var L=LIMITS[key],o=wOrder();
 return wHead('Нужна пауза','Заявка сохранена',2,'','toconfirm')+
 '<div class="win-b"><div class="mid"><span class="big '+L.tone+'">'+wIc(L.icon)+'</span><h3>'+esc(L.title)+'</h3>'+
 L.lines.map(function(l){return '<p>'+esc(l)+'</p>';}).join('')+wReceipt(o)+wHand(false)+
-'<p class="hint" style="text-align:center">Заявка и контакты сохранены — заполнять заново не нужно.</p></div></div>'+
+(key==='limit_phone'?'':'<p class="hint" style="text-align:center">Заявка и контакты сохранены — заполнять заново не нужно.</p>')+'</div></div>'+
 '<div class="win-f"><div class="acts">'+
 '<button class="btn '+(L.tone==='b'?'btn-teal':'btn-sun')+' btn-big btn-blk" data-a="'+L.main.a+'">'+wIc(L.main.i)+L.main.l+'</button>'+
 '<button class="btn btn-line btn-blk" data-a="'+L.sec.a+'">'+wIc(L.sec.i)+L.sec.l+'</button></div></div>';
@@ -3272,13 +3272,13 @@ var ways='<div class="ways">'+others.map(function(k){return '<button data-a="way
 if(key==='notfound'){
 return wHead('Проверьте номер','Номер не нашли',1,'','backform')+
 '<div class="win-b"><div class="mid"><span class="big b">'+wIc('alert')+'</span><h3>Не нашли этот номер</h3>'+
-'<p>В '+esc(w)+' нет номера '+esc(o.phone)+'.</p><p>Проверьте цифры или выберите другой способ.</p>'+ways+wHand(false)+'</div></div>'+
+'<p>В '+esc(w)+' нет номера '+esc(o.phone)+'.</p><p>Проверьте номер телефона, либо вы не зарегистрированы по этому номеру телефона или номер скрыт настройками приватности</p>'+ways+wHand(false)+'<p class="hint" style="text-align:center">Напишите нам — оформим вручную.</p></div></div>'+
 '<div class="win-f"><div class="acts"><button class="btn btn-sun btn-big btn-blk" data-a="backform">'+wIc('back')+'Указать другой номер</button>'+
 '<button class="btn btn-quiet btn-blk" data-a="toconfirm">'+wIc('chev')+'Вернуться к заявке</button></div></div>';
 }
 return wHead('Не получилось проверить','Попробуйте ещё раз',1,'','toconfirm')+
 '<div class="win-b"><div class="mid"><span class="big n">'+wIc('refresh')+'</span><h3>Не получилось проверить номер</h3>'+
-'<p>'+esc(w)+' сейчас не отвечает.</p><p>Попробуйте позже или выберите другой способ.</p>'+ways+wHand(false)+'</div></div>'+
+'<p>'+esc(w)+' сейчас не отвечает.</p><p>Попробуйте позже или выберите другой способ.</p>'+ways+wHand(false)+'<p class="hint" style="text-align:center">Напишите нам — оформим вручную.</p></div></div>'+
 '<div class="win-f"><div class="acts"><button class="btn btn-sun btn-big btn-blk" data-a="retry">'+wIc('refresh')+'Попробовать ещё раз</button>'+
 '<button class="btn btn-quiet btn-blk" data-a="toconfirm">'+wIc('back')+'Вернуться к заявке</button></div></div>';
 }
