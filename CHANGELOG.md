@@ -7,6 +7,19 @@
 
 ---
 
+## 0.16.4 — 2026-12-12
+
+Ввод кода на мобильном в Telegram Mini App: убран невидимый слой поля.
+
+- `.code input` больше не `opacity:0`: поле отрисовывается (opacity 1), текст и каретка прозрачные, `font-size:16px` (iOS не зумит), `text-align:center`, фокус-рамка убрана.
+- Поле стало `type="tel"` + `inputmode="numeric"`, `autocomplete="one-time-code"`, `maxlength="4"`, `autocapitalize="off"`, `spellcheck="false"`.
+- Тап/клик в любую точку области кода фокусирует `#winCode` (pointerdown, capture, preventDefault).
+- Telegram WebApp: вызываются `ready()` и `expand()`, `disableVerticalSwipes()`; на `viewportChanged` только пересчёт высоты окна (`--win-vh`), без перерисовки.
+- В подвале окна кода видна версия сборки («Версия 0.16.4») — чтобы отличать закэшированную старую сборку в Telegram.
+
+Проверки: probe44 15/15 (iPhone 13, тач: тап по ячейкам, ввод 1,5 с и 100 мс, 62 секунды без пересоздания поля, версия, Telegram-заглушка), probe43 15/15, probe39 31/31, probe42 21/21, probe35 19/19.
+
+---
 ## 0.16.3 — 2026-12-12
 
 Исправлен ввод кода: таймер больше не пересобирает окно.

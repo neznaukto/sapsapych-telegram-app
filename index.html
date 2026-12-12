@@ -985,7 +985,7 @@ color-scheme:light;
   .wui .big.b{background:var(--w-g-bad);box-shadow:0 14px 30px rgba(214,69,63,.3)}
   .wui .big.n{background:var(--w-g-info);box-shadow:0 14px 30px rgba(44,111,181,.3)}
   .wui .code{position:relative;margin-top:14px}
-  .wui .code input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:none;font-size:30px;letter-spacing:24px;padding-left:24px;cursor:text}
+  .wui .code input{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;font-size:16px;text-align:center;opacity:1;padding:0;outline:none;cursor:text;z-index:2}
   .wui .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .wui .cell{height:64px;border-radius:15px;border:2px solid var(--w-line2);background:var(--w-card);display:flex;align-items:center;justify-content:center;
   font-family:var(--w-mono);font-size:26px;font-weight:800;transition:border-color .18s,background .18s,box-shadow .18s}
@@ -1064,9 +1064,12 @@ color-scheme:light;
 #confirmModal .modal-card.wui .win{height:100%;flex:1;min-height:0}
 @media (max-width:640px){
 #confirmModal{align-items:stretch;padding:0}
+#confirmCard.wui{height:var(--win-vh,100dvh)}
 #confirmModal .modal-card.wui{width:100%;height:100dvh;border-radius:0}
 }
 .wui .win-b{scrollbar-width:thin}
+.wui .code input:focus,.wui .code input:focus-visible{outline:none;box-shadow:none}
+.wui .wver{margin:8px 0 0;text-align:center;font-size:10px;letter-spacing:.02em;color:var(--w-mut);font-family:var(--w-mono)}
 .wui .badge{position:static;top:auto;right:auto;bottom:auto;left:auto;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 7px;background:rgba(242,164,58,.16);border:1px solid rgba(242,164,58,.5);color:#FFD79A;height:auto;min-width:0}
 .wui .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 16px;border:0;border-radius:var(--w-r-c);
   font-size:13.5px;font-weight:800;line-height:1.2;text-decoration:none;transition:transform .14s,box-shadow .2s,background .2s,color .2s,border-color .2s}
@@ -3053,6 +3056,7 @@ if(mq.addEventListener)mq.addEventListener('change',h);else if(mq.addListener)mq
 function init(){
 document.documentElement.dataset.theme=state.theme==='dark'?'dark':'light';
 deviceId();
+initTelegram();
 el.yearNow.textContent=String(new Date().getFullYear());
 state._url=readUrl();
 /* Склад/категорию/поиск/сортировку применяем ДО первого запроса:
@@ -3064,6 +3068,7 @@ loadData(true);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 
 /* ===== Окна оформления заявки (макет «окна_проверка») ===== */
+var APP_VERSION='0.16.4';
 var W={key:'confirm',expanded:false,showMsg:false,busy:false,err:'',left:0,value:'',no:'',token:'',timer:null};
 var WSTEPS=['Заявка','Номер','Состав','Код'];
 function wIc(n){return '<svg class="i" aria-hidden="true"><use href="#w-'+n+'"></use></svg>';}
@@ -3235,14 +3240,14 @@ var main=exp?'<button class="btn btn-sun btn-big btn-blk" data-a="resend"'+(W.bu
 return wHead('Введите код из '+w,'Шаг 4 · последний',3,'','toconfirm')+
 '<div class="win-b"><div class="mid" style="padding-bottom:0"><span class="big a">'+wIc('key')+'</span><h3>Введите код из '+esc(w)+'</h3><p>'+esc(sub)+'</p></div>'+
 '<div class="code'+(bad?' bad':'')+'"><div class="cells">'+cells+'</div>'+
-'<input id="winCode" data-f="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" value="'+esc(val)+'" aria-label="Код из 4 цифр"'+(W.busy?' disabled':'')+'></div>'+
+'<input id="winCode" data-f="code" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="4" autocapitalize="off" spellcheck="false" value="'+esc(val)+'" aria-label="Код из 4 цифр"'+(W.busy?' disabled':'')+'></div>'+
 '<div class="cmeta">'+wIc('clock')+'Код действует <b>5 минут</b></div>'+
 '<div class="eslot">'+slot+'</div>'+
 '<button class="resend'+(W.left>0?' wait':'')+'" data-a="resend"'+(W.busy?' disabled':'')+'>'+inner+'</button>'+
 '<p class="hint" style="margin-top:11px">Не приходит? Откройте чат с СапСапыч в '+esc(w)+' и посмотрите последнее сообщение.</p>'+
 (soon||exp?'<div style="margin-top:11px">'+wHand(false)+'</div>':'')+'</div>'+
 (W.busy?'<div class="prog"><i></i></div>':'')+
-'<div class="win-f"><div class="acts">'+main+'<button class="btn btn-quiet btn-blk" data-a="toconfirm"'+(W.busy?' disabled':'')+'>'+wIc('back')+'Вернуться к заявке</button></div></div>';
+'<div class="win-f"><div class="acts">'+main+'<button class="btn btn-quiet btn-blk" data-a="toconfirm"'+(W.busy?' disabled':'')+'>'+wIc('back')+'Вернуться к заявке</button></div><p class="wver">Версия '+APP_VERSION+'</p></div>';
 }
 function wLimitView(key){
 var L=LIMITS[key],o=wOrder();
@@ -3291,6 +3296,30 @@ if(key==='code'){W.value='';W.left=W.left||60;}
 wRender();
 openOverlay(el.confirmModal,W.key==='code'||W.key==='code_invalid'?'#winCode':'.win-f .btn:not([disabled])');
 if(W.key==='code'||W.key==='code_invalid'){setTimeout(function(){var i=$('#winCode');if(i){try{i.focus();}catch(e){}}},80);}
+}
+function winFocusCode(){
+var i=document.getElementById('winCode');
+if(i&&!i.disabled){try{i.focus();}catch(e){}}
+}
+document.addEventListener('pointerdown',function(e){
+var box=e.target.closest&&e.target.closest('#confirmCard .code');
+if(!box)return;
+var i=document.getElementById('winCode');
+if(i&&!i.disabled){e.preventDefault();winFocusCode();}
+},true);
+function syncWinHeight(){
+try{document.documentElement.style.setProperty('--win-vh',window.innerHeight+'px');}catch(e){}
+}
+function initTelegram(){
+try{
+var tg=window.Telegram&&window.Telegram.WebApp;
+if(!tg)return;
+if(tg.ready)tg.ready();
+if(tg.expand)tg.expand();
+if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();
+syncWinHeight();
+if(tg.onEvent)tg.onEvent('viewportChanged',function(){syncWinHeight();});
+}catch(e){}
 }
 function wClose(){if(W.timer){clearInterval(W.timer);W.timer=null;}closeOverlay(el.confirmModal);}
 function wTick(){
