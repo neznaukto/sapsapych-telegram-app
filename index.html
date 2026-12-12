@@ -3225,11 +3225,11 @@ return '<div class="cell'+(d?' f':'')+(i===val.length&&!W.busy?' now':'')+'">'+(
 var slot='';
 if(bad)slot='<div class="err">'+wIc('alert')+'<div><b>Код не совпал</b><p>Проверьте код в '+esc(w)+' и введите ещё раз.</p></div></div>';
 else if(exp)slot='<div class="err warn">'+wIc('clock')+'<div><b>Код устарел</b><p>Код действует 5 минут, этот уже не подходит. Отправим новый?</p></div></div>';
-else if(soon)slot='<div class="err warn" role="status">'+wIc('clock')+'<div><b>Слишком часто</b><p>Новый код можно отправить через <span>'+wMmss(W.left)+'</span>. Подождите немного или вернитесь к заявке.</p></div></div>';
+else if(soon)slot='<div class="err warn" role="status">'+wIc('clock')+'<div><b>Слишком часто</b><p>Новый код можно отправить через <span data-left-text>'+wMmss(W.left)+'</span>. Подождите немного или вернитесь к заявке.</p></div></div>';
 var L=2*Math.PI*8.5,off=L*(1-wClamp(W.left/60,0,1));
 var inner=W.left>0
-?'<svg class="ring" viewBox="0 0 22 22"><circle class="bg" cx="11" cy="11" r="8.5"/><circle class="fg" cx="11" cy="11" r="8.5" stroke-dasharray="'+L.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><span>Отправить ещё раз · '+wMmss(W.left)+'</span>'
-:wIc('refresh')+'<span>Отправить ещё раз</span>';
+?'<svg class="ring" viewBox="0 0 22 22"><circle class="bg" cx="11" cy="11" r="8.5"/><circle class="fg" data-ring cx="11" cy="11" r="8.5" stroke-dasharray="'+L.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><span data-left-btn>Отправить ещё раз · '+wMmss(W.left)+'</span>'
+:wIc('refresh')+'<span data-left-btn>Отправить ещё раз</span>';
 var main=exp?'<button class="btn btn-sun btn-big btn-blk" data-a="resend"'+(W.busy?' disabled':'')+'>'+wIc('refresh')+'Отправить новый код</button>'
 :'<button class="btn btn-sun btn-big btn-blk" data-a="verify"'+(val.length<4||W.busy?' disabled':'')+'>'+(W.busy?'<span class="spin"></span>Проверяем…':wIc('check')+'Подтвердить')+'</button>';
 return wHead('Введите код из '+w,'Шаг 4 · последний',3,'','toconfirm')+
@@ -3279,6 +3279,10 @@ else if(W.key==='code'||W.key==='code_invalid'||W.key==='code_expired'||W.key===
 else if(LIMITS[W.key])html=wLimitView(W.key);
 else if(W.key==='notfound'||W.key==='unavailable')html=wCheckView(W.key);
 el.confirmCard.innerHTML='<div class="win" role="dialog" aria-modal="true">'+html+'</div>';
+if(W.key==='code'||W.key==='code_invalid'||W.key==='code_expired'||W.key==='too_soon'){
+var ci=document.getElementById('winCode');
+if(ci&&!ci.disabled){try{ci.focus();ci.setSelectionRange(ci.value.length,ci.value.length);}catch(e){}}
+}
 }
 function wOpen(key){
 W.key=key;W.busy=false;W.err=key==='code_invalid'?'invalid':(key==='code_expired'?'expired':(key==='too_soon'?'soon':''));
@@ -3294,7 +3298,21 @@ if(W.timer){clearInterval(W.timer);W.timer=null;}
 W.timer=setInterval(function(){
 if(!el.confirmModal.classList.contains('open')){clearInterval(W.timer);W.timer=null;return;}
 if(W.left>0)W.left=Math.max(0,W.left-1);
-if(W.key==='code'||W.key==='code_invalid'||W.key==='code_expired'||W.key==='too_soon')wRender();
+var left=wMmss(W.left);
+var btn=document.querySelector('#confirmCard [data-left-btn]');
+if(btn)btn.textContent='Отправить ещё раз · '+left;
+var ring=document.querySelector('#confirmCard [data-ring]');
+if(ring){var L=2*Math.PI*8.5;ring.setAttribute('stroke-dashoffset',(L*(1-wClamp(W.left/60,0,1))).toFixed(1));}
+var ltxt=document.querySelector('#confirmCard [data-left-text]');
+if(ltxt)ltxt.textContent=left;
+if(W.left<=0){
+var rb=document.querySelector('#confirmCard [data-a="resend"]');
+if(rb&&rb.classList.contains('wait')){
+rb.classList.remove('wait');rb.disabled=false;
+rb.innerHTML=wIc('refresh')+'<span data-left-btn>Отправить ещё раз</span>';
+}
+if(W.timer){clearInterval(W.timer);W.timer=null;}
+}
 },1000);
 }
 function wAction(a,m,node){
@@ -3332,6 +3350,7 @@ W.busy=false;W.key='confirm';W.err='send';wRender();
 });
 }
 function submitCode(){
+if(W.busy)return;
 var v=String(W.value||'').replace(/\D/g,'');
 if(v.length!==4)return;
 var o=state.pendingOrder;if(!o)return;
